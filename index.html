@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon.svg">
+<title>Mobile Shop Manager</title>
+<style>
+:root{--p:#4338ca;--p2:#6366f1;--pl:#eef2ff;--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mt:#64748b;--ln:#e5e7eb;--g:#059669;--gl:#d1fae5;--r:#dc2626;--rl:#fee2e2;--o:#d97706;--ol:#fef3c7;--rad:12px;--side:248px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+body.lock{overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid #d6dae3;border-radius:8px;background:#fff;color:var(--tx);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--p2);box-shadow:0 0 0 3px #6366f126}
+.ic{flex-shrink:0;vertical-align:middle}
+.hidden{display:none!important}
+/* layout */
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--side);background:#0f172a;color:#cbd5e1;overflow-y:auto;z-index:40;transition:transform .2s;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;color:#fff}
+.brand .lg{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#4338ca,#6366f1);display:grid;place-items:center}
+.brand b{display:block;font-size:15px;line-height:1.2}.brand small{color:#94a3b8;font-size:11.5px}
+.grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;padding:14px 22px 5px;font-weight:700}
+.nav{display:flex;align-items:center;gap:11px;padding:9px 14px;margin:1px 10px;border-radius:8px;color:#cbd5e1;font-size:13.5px;width:calc(100% - 20px);text-align:left}
+.nav:hover{background:#1e293b;color:#fff}.nav.on{background:var(--p);color:#fff;font-weight:600}
+.nav .cnt{margin-left:auto;background:#334155;color:#e2e8f0;border-radius:10px;padding:1px 7px;font-size:11px}
+.nav.on .cnt{background:#ffffff33}
+.side .foot{margin-top:auto;padding:14px 16px;font-size:11px;color:#64748b}
+.wrap{margin-left:var(--side);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--ln);height:60px;display:flex;align-items:center;gap:12px;padding:0 22px}
+.topbar h1{font-size:17px;font-weight:700;white-space:nowrap}
+.tsearch{position:relative;margin-left:auto;width:320px;max-width:40vw}
+.tsearch input{padding-left:34px;background:#f8fafc}
+.tsearch .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mt)}
+.sres{position:absolute;top:44px;left:0;right:0;background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 12px 30px #0f172a22;max-height:420px;overflow:auto;padding:6px}
+.sres .it{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}.sres .it:hover{background:var(--pl)}
+.menuBtn{display:none}
+main{padding:20px 22px 40px;max-width:1400px;width:100%}
+.scrim{display:none}
+@media(max-width:960px){.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 40px #0006}.wrap{margin-left:0}.menuBtn{display:grid}
+ .scrim.show{display:block;position:fixed;inset:0;background:#0f172a66;z-index:35}.tsearch{width:auto;flex:1;max-width:none}.topbar h1{font-size:15px}main{padding:14px}}
+@media(max-width:600px){.topbar h1{display:none}}
+/* components */
+.ibtn{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mt)}.ibtn:hover{background:#f1f5f9;color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--p);color:#fff;padding:9px 15px;border-radius:8px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn.sm{padding:6px 10px;font-size:12.5px}.btn.full{width:100%}
+.btn.gh{background:var(--pl);color:var(--p)}.btn.ol{background:#fff;color:var(--tx);border:1px solid #d6dae3}.btn.gr{background:var(--g)}.btn.dg{background:var(--rl);color:var(--r)}.btn.wa{background:#16a34a}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ph h2{font-size:20px}.ph p{color:var(--mt);font-size:13px;margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--rad);padding:16px;margin-bottom:16px}
+.card h3{font-size:14.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.stat{background:#fff;border:1px solid var(--ln);border-radius:var(--rad);padding:14px;display:flex;gap:12px;align-items:flex-start}
+.stat .si{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--pl);color:var(--p);flex-shrink:0}
+.stat .si.g{background:var(--gl);color:var(--g)}.stat .si.r{background:var(--rl);color:var(--r)}.stat .si.o{background:var(--ol);color:var(--o)}
+.stat .l{font-size:12px;color:var(--mt)}.stat .v{font-size:19px;font-weight:700;margin:2px 0}.stat .s{font-size:11.5px;color:var(--mt)}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.quick button{background:#fff;border:1px solid var(--ln);border-radius:var(--rad);padding:14px;display:flex;align-items:center;gap:10px;font-weight:600;text-align:left}
+.quick button:hover{border-color:var(--p2);color:var(--p)}
+.quick .qi{width:34px;height:34px;border-radius:9px;background:var(--pl);color:var(--p);display:grid;place-items:center}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 11px;border-bottom:1px solid #eef0f4;text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:var(--mt);font-weight:600;font-size:12px;position:sticky;top:0}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafbff}
+td.n,th.n{text-align:right}td.wr{white-space:normal;min-width:180px}
+tr.click{cursor:pointer}tfoot td{font-weight:700;background:#f8fafc}
+.sub{font-size:11.5px;color:var(--mt)}
+.tact{display:flex;gap:2px;justify-content:flex-end}.tact .ibtn{width:30px;height:30px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.b-g{background:var(--gl);color:#065f46}.b-r{background:var(--rl);color:#991b1b}.b-o{background:var(--ol);color:#92400e}.b-b{background:#e0e7ff;color:#3730a3}.b-x{background:#f1f5f9;color:#475569}
+.g{color:var(--g)}.rd{color:var(--r)}.or{color:var(--o)}.mt{color:var(--mt)}.b{font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input,.bar select{width:auto;min-width:150px;padding:7px 10px}.bar .grow{flex:1;min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:20px;background:#fff;border:1px solid #d6dae3;font-size:12.5px;white-space:nowrap}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.empty{text-align:center;color:var(--mt);padding:36px 10px}.empty .ic{color:#cbd5e1;margin-bottom:6px}
+.banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:13px}
+.banner.w{background:var(--ol);color:#92400e}.banner.i{background:var(--pl);color:#3730a3}.banner .btn{margin-left:auto}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--ln);margin-bottom:14px;overflow-x:auto}
+.tab{padding:9px 14px;font-weight:600;color:var(--mt);border-bottom:2px solid transparent;white-space:nowrap}.tab.on{color:var(--p);border-color:var(--p)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:7px 14px;font-size:13.5px}.kv>b{color:var(--mt);font-weight:500}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:12px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:var(--mt);gap:3px}
+.bars i{display:block;width:100%;max-width:46px;border-radius:5px 5px 2px 2px;background:var(--p2);min-height:2px}.bars i.neg{background:var(--r)}
+/* modal */
+.modal{position:fixed;inset:0;background:#0f172a80;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain}
+.dlg{background:#fff;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 20px 60px #0004;animation:pop .15s ease}
+.dlg.wide{max-width:860px}
+@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ln)}.dh h3{font-size:16px}
+.db{padding:16px 18px;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:600px){.modal{padding:0;align-items:flex-end}.dlg{max-height:94vh;border-radius:16px 16px 0 0}}
+.f{margin-bottom:11px}.f label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px}
+.fr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.fr3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.fr3{grid-template-columns:1fr 1fr}}
+.checks{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 11px}.checks label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}.checks input{width:auto}
+.sec{font-size:11px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;padding-top:12px;border-top:1px dashed var(--ln)}
+.sec:first-child{border:0;padding:0;margin-top:0}
+.live{background:#f8fafc;border:1px solid var(--ln);border-radius:9px;padding:10px 12px;margin:4px 0 12px;font-size:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.live div span{display:block;font-size:11px;color:var(--mt)}.live div b{font-size:15px}
+.box{border:1px solid var(--ln);border-radius:10px;padding:12px;background:#fafbff;margin-bottom:11px}
+.ask{z-index:80}.ask .dlg{max-width:420px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:30px;font-size:13.5px;z-index:99;opacity:0;transition:.2s;pointer-events:none;display:flex;gap:8px;align-items:center}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{background:var(--r)}
+.lockscr{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#0f172a,#312e81);display:flex;align-items:center;justify-content:center;padding:20px}
+.lockscr .box2{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:340px;text-align:center}
+.lockscr input{text-align:center;font-size:22px;letter-spacing:10px;margin:14px 0}
+.savest{display:flex;align-items:center;gap:5px;margin-bottom:6px;font-weight:600}.savest.ok{color:#34d399}.savest.wait{color:#fbbf24}.savest.bad{background:#dc2626;color:#fff;padding:5px 8px;border-radius:6px}
+.me{display:flex;align-items:center;gap:6px;color:#e2e8f0;margin-bottom:10px;flex-wrap:wrap;font-size:12px}.me span{color:#94a3b8}.me .btn{margin-left:auto;background:transparent;color:#cbd5e1;border-color:#334155}
+.hint{font-size:11.5px;margin-top:3px;color:var(--mt);line-height:1.4}.hint:empty{display:none}.hint.ok{color:var(--g)}.hint.bad{color:var(--r);font-weight:600}.hint.warn{color:var(--o)}
+.pbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--p)}
+.sres2{border:1px solid var(--ln);border-radius:10px;max-height:260px;overflow:auto;margin-top:6px;padding:4px;background:#fff}.sres2 .it{display:flex;gap:10px;align-items:center;padding:7px;border-radius:8px;cursor:pointer}.sres2 .it:hover{background:var(--pl)}
+.cartt{margin-bottom:6px}.cartt input{width:110px;padding:6px 8px;text-align:right}.cartt .qin{width:64px}
+.scanf #sfQ{font-size:16px;padding:11px 12px;border:2px solid var(--p2)}
+.lockscr .box2.wide{max-width:520px}.lockscr .box2 input.txt,.lockscr #np1,.lockscr #np2{letter-spacing:2px;font-size:16px;margin:6px 0}.lockscr textarea{font-size:12px}
+.lockscr .chips .chip{color:var(--tx)}.lockscr .chips .chip.on{color:#fff}
+code{background:#f1f5f9;padding:2px 6px;border-radius:5px;font-size:12px;word-break:break-all}
+.mid{font-family:Consolas,monospace;font-size:17px;letter-spacing:1px;background:#f1f5f9;padding:8px 12px;border-radius:8px;display:inline-block;user-select:all;color:var(--tx)}
+.banner.r{background:var(--rl);color:#991b1b}
+#printArea{display:none}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-size:12.5px}@page{margin:10mm}}
+.rcpt{max-width:380px;margin:auto;font-family:Consolas,monospace}.rcpt.a4{max-width:none;font-family:"Segoe UI",sans-serif}
+.rcpt h2{text-align:center;margin:0;font-size:18px}.rcpt .c{text-align:center}.rcpt hr{border:0;border-top:1px dashed #000;margin:8px 0}
+.rcpt table{font-size:12px}.rcpt td,.rcpt th{border-bottom:1px solid #ddd;padding:4px;white-space:normal;background:none}.rcpt .nb td{border:0;padding:2px 0}
+</style>
+</head>
+<body>
+
+<div id="lockScr" class="lockscr hidden"><div class="box2" id="lockBox"></div></div>
+<div id="licScr" class="lockscr hidden"><div class="box2 wide" id="licBox"></div></div>
+<div id="busyScr" class="lockscr hidden" style="z-index:110"><div class="box2"><div id="busyIc" class="or"></div><h3 style="margin:6px 0">Already open in another window</h3>
+  <p class="mt" style="font-size:13px;margin-bottom:14px;line-height:1.5">To keep your data safe, Mobile Shop can be used in only <b>one window at a time</b>. Close the other window, or click below to continue here (the other window will stop).</p>
+  <button class="btn full" onclick="useHere()">Use in this window</button></div></div>
+
+<aside class="side" id="side"></aside>
+<div class="scrim" id="scrim" onclick="toggleSide(false)"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <button class="ibtn menuBtn" onclick="toggleSide(true)" id="menuBtn"></button>
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="tsearch"><span id="sIc"></span><input id="gq" placeholder="Search IMEI, model, customer, invoice..." oninput="drawGS()" onfocus="drawGS()" autocomplete="off"><div id="sres" class="sres hidden"></div></div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="dlg" id="dlg"><div class="dh"><h3 id="mTitle"></h3><button class="ibtn" onclick="closeModal()" id="mClose"></button></div><div class="db" id="mBody"></div></div></div>
+<div id="askM" class="modal ask hidden"><div class="dlg"><div class="dh"><h3 id="askT">Confirm</h3></div><div class="db" id="askB"></div></div></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============ ICONS ============ */
+const ICONS={
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"/>',
+inbox:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+users:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21v-1a5 5 0 0 0-3-4.6"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+truck:'<path d="M1 4h13v12H1z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
+book:'<path d="M4 4h11a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3z"/><path d="M4 18a3 3 0 0 1 3-3h11"/>',
+receipt:'<path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/>',
+head:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
+cog:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+print:'<path d="M6 9V2h12v7"/><rect x="2" y="9" width="20" height="8" rx="2"/><path d="M6 14h12v8H6z"/>',
+msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/>',
+back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+down:'<path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/>',
+up:'<path d="M12 21V9m-5 5 5-5 5 5M4 3h16"/>',
+undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+in:'<path d="M17 7 7 17M17 17H7V7"/>',
+out:'<path d="M7 17 17 7M7 7h10v10"/>',
+swap:'<path d="M17 3l4 4-4 4M21 7H7M7 21l-4-4 4-4M3 17h14"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+store:'<path d="M3 9 5 3h14l2 6"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/>'
+};
+const I=(n,s=18,c='')=>`<svg class="ic ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const rs=n=>(num(n)<0?'-':'')+'Rs '+Math.abs(Math.round(num(n))).toLocaleString('en-PK');
+const isoD=d=>{d=new Date(d);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const today=()=>isoD(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return isoD(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fdate=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const sum=(a,f)=>a.reduce((t,x)=>t+num(typeof f==='function'?f(x):x[f]),0);
+const daysSince=d=>Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5));
+const byDateDesc=(a,b)=>((b.date||'')+(b.ts||''))>((a.date||'')+(a.ts||''))?1:-1;
+const waNum=p=>{p=String(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return p};
+const nowTs=()=>Date.now().toString();
+/* IMEI: spaces, dashes and dots are removed so "35 2617-1182" and "352617 1182" are the same number */
+const normImei=v=>String(v??'').replace(/[\s\-\.\/]/g,'').trim();
+const luhn=d=>{let s=0;for(let i=0;i<d.length;i++){let n=+d[d.length-1-i];if(i%2){n*=2;if(n>9)n-=9;}s+=n;}return s%10===0;};
+const normPhone=v=>{let p=String(v||'').replace(/\D/g,'');if(p.startsWith('0092'))p=p.slice(4);else if(p.startsWith('92')&&p.length===12)p=p.slice(2);if(p.length===10&&p[0]==='3')p='0'+p;return p;};
+const imeiOf=p=>[p.imei1,p.imei2].filter(Boolean);
+const saleOfPhone=id=>DB.sales.find(s=>(s.items||[]).some(i=>i.phoneId===id));
+/* Checks one IMEI typed on a purchase / trade-in. errors block saving, warnings need confirmation. */
+function imeiCheck(raw,label,exceptId,seen){const v=normImei(raw),out={v,err:'',warn:''};if(!v)return out;
+  if(!/^\d+$/.test(v)){out.err=`${label}: "${esc(raw)}" — IMEI should contain digits only`;return out;}
+  if(v.length!==15){out.err=`${label}: IMEI must be 15 digits (you entered ${v.length})`;return out;}
+  if(seen&&seen.has(v)){out.err=`${label}: ${v} is entered twice in this form`;return out;}
+  const hits=DB.phones.filter(x=>x.id!==exceptId&&imeiOf(x).includes(v));
+  const inS=hits.find(x=>x.status==='in_stock');
+  if(inS){out.err=`${label}: ${v} is already in stock — ${esc(inS.brand)} ${esc(inS.model)} (PUR-${inS.pno}, bought ${fdate(inS.date)}). The same phone cannot be added twice.`;return out;}
+  const sold=hits.find(x=>x.status==='sold'),ret=hits.find(x=>x.status==='returned');
+  if(sold){const s=saleOfPhone(sold.id);out.warn=`${label}: ${v} was <b>already sold</b> — ${esc(sold.brand)} ${esc(sold.model)}${s?` on INV-${s.invoice} to ${esc(s.customer||'Walk-in')} (${fdate(s.date)})`:''}. Only continue if you are buying this same phone back.`;}
+  else if(ret)out.warn=`${label}: ${v} was returned to ${esc(ret.seller||'the supplier')} (PUR-${ret.pno}). Only continue if you are buying it again.`;
+  else if(!luhn(v))out.warn=`${label}: ${v} does not pass the IMEI check-digit test. Please re-check the number (scan it again or dial *#06#).`;
+  return out;}
+/* Ask once per form; the user's "Yes" re-submits the form. Flags reset whenever the form is edited. */
+function needOk(f,key,html,ok){if(f.dataset['ok'+key])return true;ask(html,()=>{f.dataset['ok'+key]=1;f.requestSubmit();},{ok:ok||'Yes, continue'});return false;}
+
+/* ---- Users, roles, activity log ---- */
+let ME=null; /* logged-in user; null = no login configured (owner) */
+const PERMS={salesman:{sell:1,buy:1,repair:1,acc:1,customers:1,receive:1}};
+const can=p=>{if(typeof LOCKED!=='undefined'&&LOCKED)return false;if(!DB.users.some(u=>u.role==='owner'&&u.pin))return true;if(!ME)return false;return ME.role==='owner'||!!(PERMS[ME.role]||{})[p];};
+const CP=()=>can('profit');
+function need(p){if(can(p))return true;toast('Only the owner can do this. Please ask the owner.',1);return false;}
+const who=()=>ME?ME.name:(DB.users.find(u=>u.role==='owner')||{}).name||'Owner';
+function logA(action,detail){DB.log.push({id:uid(),ts:Date.now(),date:today(),user:who(),role:ME?ME.role:'owner',action,detail:String(detail||'')});if(DB.log.length>50000)DB.log.splice(0,DB.log.length-50000);}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:120000,hash:'SHA-256'},k,256));}
+async function makeSecret(pin){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));return{salt,hash:await hashPin(pin,salt)};}
+async function checkSecret(sec,pin){return !!sec&&await hashPin(pin,sec.salt)===sec.hash;}
+function toast(m,err){const t=$('#toast');t.innerHTML=I(err?'alert':'check',16)+esc(m);t.className=err?'show err':'show';clearTimeout(t._t);t._t=setTimeout(()=>t.className=err?'err':'',2600);}
+const BRANDS=['Samsung','Apple iPhone','Infinix','Tecno','Oppo','Vivo','Xiaomi','Redmi','Realme','OnePlus','Nokia','Itel','Motorola','Google Pixel','Huawei','Honor','Sparx','QMobile'];
+const CONDS=['New (Box Pack)','Used','Open Box','Refurbished','Kit Only'];
+const PTAS=['PTA Approved','Non-PTA','Patched','JV / Dual'];
+const ACCOUNTS=['Cash','Bank','JazzCash','EasyPaisa'];
+const EXP_CAT=['Shop Rent','Electricity Bill','Salary','Tea / Food','Internet / Mobile','Transport','Marketing','Repair Tools','Committee','Maintenance','Home Expense','Other'];
+const CASH_CAT_IN=['Capital Investment','Loan Taken','Other Income'];
+const CASH_CAT_OUT=['Owner Withdrawal','Loan Repaid','Other'];
+
+/* ============ DATA ============ */
+const KEY='mobileShopDB_v1';
+function blank(){return{ver:2,settings:{shopName:'My Mobile Shop',owner:'',phone:'',address:'',pin:'',opening:{Cash:0,Bank:0,JazzCash:0,EasyPaisa:0},warrantyDays:7,agingDays:30,lowStock:3,
+  terms:'Warranty covers software and board faults only. Broken screen, water and physical damage are not covered.',lastBackup:null,backupDir:'',maxTs:0,license:'',recovery:null},
+  seq:{inv:1000,pur:1000,rv:0,pv:0,ev:0,cv:0,job:100,pb:0},
+  phones:[],sales:[],parties:[],payments:[],expenses:[],accessories:[],accBuys:[],accSales:[],repairs:[],cashEntries:[],users:[],log:[]};}
+function migrate(d){const b=blank(),o=Object.assign(b,d);
+  o.settings=Object.assign(blank().settings,d.settings||{});
+  if(!(d.settings&&d.settings.opening))o.settings.opening={Cash:num(d.settings&&d.settings.openingCash),Bank:0,JazzCash:0,EasyPaisa:0};
+  o.settings.opening=Object.assign({Cash:0,Bank:0,JazzCash:0,EasyPaisa:0},o.settings.opening);
+  o.seq=Object.assign(blank().seq,d.seq||{});if(d.invoiceNo&&!(d.seq&&d.seq.inv))o.seq.inv=d.invoiceNo;
+  o.phones.forEach(p=>{if(!p.pno)p.pno=++o.seq.pur;if(!ACCOUNTS.includes(p.method))p.method='Cash';});
+  o.payments.forEach(x=>{if(!x.vno)x.vno=x.type==='received'?'RV-'+(++o.seq.rv):'PV-'+(++o.seq.pv);if(!ACCOUNTS.includes(x.method))x.method='Cash';});
+  o.expenses.forEach(x=>{if(!x.vno)x.vno='EV-'+(++o.seq.ev);if(!ACCOUNTS.includes(x.method))x.method='Cash';});
+  o.sales.forEach(s=>{if(!ACCOUNTS.includes(s.method))s.method='Cash';});
+  [...o.accBuys,...o.accSales,...o.repairs].forEach(x=>{if(!ACCOUNTS.includes(x.method))x.method='Cash';});
+  o.repairs.forEach(r=>{if(num(r.job)>o.seq.job)o.seq.job=num(r.job);if(!Array.isArray(r.parts))r.parts=[];});
+  /* v3: IMEIs stored as digits only, sales hold a list of items (phones + accessories) */
+  o.phones.forEach(p=>{p.imei1=normImei(p.imei1);p.imei2=normImei(p.imei2);});
+  o.sales.forEach(s=>{if(!Array.isArray(s.items)){s.items=[{kind:'phone',phoneId:s.phoneId,title:s.title,brand:s.brand,imei:normImei(s.imei),imei2:normImei(s.imei2),price:num(s.price),cost:num(s.cost)}];s.subtotal=num(s.price);s.discount=0;}
+    if(s.subtotal==null)s.subtotal=sum(s.items,i=>num(i.price)*(i.qty||1));if(s.discount==null)s.discount=0;});
+  if(!Array.isArray(o.users))o.users=[];if(!Array.isArray(o.log))o.log=[];
+  o.ver=3;return o;}
+/* ---- Storage: desktop app = file on disk via local helper (no size limit, auto backup); browser = IndexedDB ---- */
+const QS=new URLSearchParams(location.search),API=QS.get('api')||'',TOKEN=QS.get('t')||'';
+const STORE={mode:API?'file':'idb',rev:0,ok:true,pending:false,busy:null,info:{},err:''};
+let DB=blank();
+const apiUrl=(p,q='')=>`${API}${p}?t=${encodeURIComponent(TOKEN)}${q}`;
+async function apiGet(p,q){const r=await fetch(apiUrl(p,q),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+let _idb=null;
+function idbOpen(){return _idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('mobileShopStore',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));}
+async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+/* atomic compare-and-set: only writes if nobody else saved since we loaded */
+async function idbCas(rev,data){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');let out;
+  const g=st.get('db');g.onsuccess=()=>{const cur=g.result,cr=cur?cur.rev:0;if(cr!==rev){out={conflict:true,rev:cr};return;}st.put({rev:rev+1,data},'db');out={rev:rev+1};};
+  tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('Storage full'));});}
+async function storeRead(){if(STORE.mode==='file'){const r=await apiGet('/data');return{rev:r.rev,data:r.data};}
+  const v=await idbGet('db');return v?{rev:v.rev,data:v.data}:{rev:0,data:null};}
+async function storeWrite(rev,json){if(STORE.mode==='file'){
+    const r=await fetch(apiUrl('/data',`&rev=${rev}&bk=${encodeURIComponent(DB.settings.backupDir||'')}`),{method:'POST',headers:{'Content-Type':'text/plain'},body:json});
+    if(r.status===409){const j=await r.json();return{conflict:true,rev:j.rev};}if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+  return idbCas(rev,JSON.parse(json));}
+async function loadDB(){const r=await storeRead();STORE.rev=r.rev||0;
+  if(r.data){DB=migrate(r.data);return;}
+  /* first run on new storage: bring over old data saved by the previous version */
+  let old=null;try{old=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  DB=old?migrate(old):blank();
+  if(old){await flush(true);if(STORE.ok){try{localStorage.setItem(KEY+'_migrated',today());localStorage.removeItem(KEY);}catch(e){}}}}
+/* save(): called after every change. Writes are queued so nothing is lost or written out of order. */
+function save(){if(DEMO){drawSaveState();return;}if(!winActive){showBusy();toast('Not saved: the app is active in another window',1);return;}
+  DB.settings.maxTs=Math.max(num(DB.settings.maxTs),Date.now());STORE.pending=true;drawSaveState();if(!STORE.busy)STORE.busy=flush().finally(()=>{STORE.busy=null;});}
+async function flush(once){do{STORE.pending=false;const json=JSON.stringify(DB);
+    try{const r=await storeWrite(STORE.rev,json);
+      if(r.conflict){STORE.ok=false;STORE.err='conflict';drawSaveState();await conflictReload();return;}
+      STORE.rev=r.rev;STORE.ok=true;STORE.err='';STORE.bkErr=r.bkErr||'';if(r.backup)STORE.lastAuto=r.backup;}
+    catch(e){STORE.ok=false;STORE.err=String(e.message||e);STORE.pending=true;drawSaveState();if(!once)setTimeout(()=>{if(STORE.pending&&!STORE.busy)STORE.busy=flush().finally(()=>{STORE.busy=null;});},4000);return;}
+  }while(STORE.pending&&!once);drawSaveState();}
+async function conflictReload(){const r=await storeRead();STORE.rev=r.rev;DB=migrate(r.data||blank());STORE.ok=true;STORE.err='';closeModal();render();
+  ask('Your data was changed from another window. The latest data has been loaded. <b>Please check your last entry and enter it again if it is missing.</b>',()=>{},{title:'Data reloaded',ok:'OK'});}
+function drawSaveState(){const el=$('#saveSt');if(!el)return;
+  el.className='savest '+(!STORE.ok?'bad':STORE.pending||STORE.busy?'wait':'ok');
+  el.innerHTML=DEMO?'Demo — not saved':!STORE.ok?`${I('alert',14)} NOT SAVED${STORE.err&&STORE.err!=='conflict'?' — retrying':''}`:STORE.pending||STORE.busy?'Saving…':`${I('check',14)} Saved`;}
+window.addEventListener('beforeunload',e=>{if(STORE.pending||STORE.busy||!STORE.ok){e.preventDefault();e.returnValue='';}});
+
+/* ---- Only one window may change data at a time (prevents one window overwriting another) ---- */
+const WIN=uid();let winActive=false;
+function otherWin(){try{const a=JSON.parse(localStorage.getItem('msActiveWin'));return a&&a.id!==WIN&&Date.now()-a.t<10000?a:null;}catch(e){return null;}}
+function beat(){if(winActive)try{localStorage.setItem('msActiveWin',JSON.stringify({id:WIN,t:Date.now()}));}catch(e){}}
+function showBusy(){winActive=false;$('#busyScr').classList.remove('hidden');}
+async function useHere(){$('#busyScr').classList.add('hidden');winActive=true;beat();try{const r=await storeRead();STORE.rev=r.rev;if(r.data)DB=migrate(r.data);}catch(e){}closeModal();render();}
+window.addEventListener('storage',e=>{if(e.key==='msActiveWin'&&winActive){try{const a=JSON.parse(e.newValue);if(a&&a.id!==WIN)showBusy();}catch(x){}}});
+window.addEventListener('pagehide',()=>{if(winActive){const a=otherWin();if(!a)try{localStorage.removeItem('msActiveWin');}catch(e){}}});
+setInterval(beat,3000);
+if(API)setInterval(()=>{apiGet('/ping').catch(()=>{});},60000);
+
+/* ============ FORM HELPERS ============ */
+const inp=(n,l,v='',t='text',a='')=>`<div class="f"><label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${t==='number'?'inputmode="decimal" step="any" min="0"':''} ${a}></div>`;
+const sel=(n,l,opts,v='',a='')=>`<div class="f"><label>${l}</label><select name="${n}" ${a}>${opts.map(o=>{const[val,txt]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(txt)}</option>`}).join('')}</select></div>`;
+const area=(n,l,v='')=>`<div class="f"><label>${l}</label><textarea name="${n}" rows="2">${esc(v)}</textarea></div>`;
+const dl=(id,arr)=>`<datalist id="${id}">${[...new Set(arr.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+const accSel=(n='method',l='Account',v='Cash')=>sel(n,l,ACCOUNTS,v);
+
+/* ============ MODAL / ASK ============ */
+let mSubmit=null;
+function openModal(title,html,onSubmit,wide){$('#mTitle').textContent=title;$('#mBody').innerHTML=html;$('#dlg').classList.toggle('wide',!!wide);
+  $('#modal').classList.remove('hidden');document.body.classList.add('lock');$('#mBody').scrollTop=0;mSubmit=onSubmit;
+  const f=$('#mBody form');if(f){f.onsubmit=e=>{e.preventDefault();if(!winActive){showBusy();return;}const d=Object.fromEntries(new FormData(f));if(mSubmit&&mSubmit(d,f)!==false)closeModal();};
+    f.addEventListener('input',()=>{Object.keys(f.dataset).filter(k=>/^ok[A-Z]/.test(k)).forEach(k=>delete f.dataset[k]);});
+    f.addEventListener('keydown',formEnter);
+    setTimeout(()=>{const x=f.querySelector('[autofocus]')||f.querySelector('input:not([type=hidden]):not([type=checkbox]),select');if(x&&(window.innerWidth>700||x.hasAttribute('autofocus')))x.focus();},50);}}
+/* Barcode scanners type the IMEI and press Enter. Enter must move to the next field, never save the form.
+   Ctrl+Enter saves. Inputs with data-enter run their own handler (e.g. scan box in Sale). */
+function formEnter(e){if(e.key!=='Enter')return;const t=e.target;if(t.tagName==='TEXTAREA'||t.tagName==='BUTTON'||t.type==='submit')return;
+  e.preventDefault();const f=t.form||t.closest('form');if(!f)return;
+  if(e.ctrlKey){f.requestSubmit();return;}
+  if(t.dataset.enter){window[t.dataset.enter](t,e);return;}
+  const els=[...f.querySelectorAll('input,select,textarea,button')].filter(x=>!x.disabled&&x.type!=='hidden'&&x.offsetParent!==null&&x.tabIndex!==-1&&x.type!=='checkbox'&&x.tagName!=='BUTTON');
+  const i=els.indexOf(t);const n=els[i+1];if(n){n.focus();if(n.select&&n.tagName==='INPUT')n.select();}}
+function closeModal(){$('#modal').classList.add('hidden');$('#mBody').innerHTML='';mSubmit=null;if($('#askM').classList.contains('hidden'))document.body.classList.remove('lock');}
+function ask(text,onYes,o={}){const typed=o.type;
+  $('#askT').textContent=o.title||'Please confirm';
+  $('#askB').innerHTML=`<p style="line-height:1.5;margin-bottom:12px">${text}</p>${typed?`<div class="f"><label>Type ${typed} to confirm</label><input id="askIn" autocomplete="off"></div>`:''}
+    <div class="acts" style="justify-content:flex-end"><button class="btn ol ${o.noCancel?'hidden':''}" id="askNo">Cancel</button><button class="btn ${o.danger?'dg':''}" id="askYes">${o.ok||'Yes, continue'}</button></div>`;
+  $('#askM').classList.remove('hidden');document.body.classList.add('lock');
+  const close=()=>{$('#askM').classList.add('hidden');if($('#modal').classList.contains('hidden'))document.body.classList.remove('lock');};
+  $('#askNo').onclick=close;$('#askYes').onclick=()=>{if(typed&&$('#askIn').value.trim()!==typed){toast('Text does not match',1);return;}close();onYes();};
+  $('#askIn')&&$('#askIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#askYes').click();});
+  setTimeout(()=>($('#askIn')||$('#askYes')).focus(),50);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#askM').classList.contains('hidden'))$('#askNo').click();else if(!$('#modal').classList.contains('hidden'))closeModal();$('#sres').classList.add('hidden');}});
+
+/* ============ PARTIES / LEDGER ============ */
+const party=id=>DB.parties.find(p=>p.id===id);
+/* one phone number = one party. Returns the party that already uses this number (except exceptId). */
+const partyByPhone=(ph,exceptId)=>{const n=normPhone(ph);return n.length>=10?DB.parties.find(x=>x.id!==exceptId&&normPhone(x.phone)===n):null;};
+const partyByNm=name=>DB.parties.find(x=>x.name.toLowerCase()===String(name||'').trim().toLowerCase());
+function partyByName(name,phone,type){name=(name||'').trim();if(!name)return null;
+  let p=partyByNm(name);
+  if(!p)p=partyByPhone(phone);
+  if(!p){p={id:uid(),name,phone:phone||'',type:type||'customer',cnic:'',address:'',date:today()};DB.parties.push(p);}
+  else{if(phone&&!p.phone&&!partyByPhone(phone,p.id))p.phone=phone;if(type&&p.type!==type&&p.type!=='both')p.type='both';}
+  return p;}
+/* For sale/purchase forms: warns when the typed number already belongs to a different party */
+function phoneClash(f,name,phone){const byPh=partyByPhone(phone),byNm=partyByNm(name);
+  if(byPh&&(!byNm||byNm.id!==byPh.id))return needOk(f,'Phone',`Phone number <b>${esc(phone)}</b> is already saved for <b>${esc(byPh.name)}</b>.${byNm?` (“${esc(name)}” is a different saved party.)`:''} This entry will be added to <b>${esc(byNm?byNm.name:byPh.name)}</b>'s account${byNm?' and the number will not be copied':''}. Continue?`);
+  return true;}
+const typeLbl=t=>({dealer:'Supplier',customer:'Customer',both:'Customer + Supplier'}[t]||t);
+/* amount > 0 : party owes us (receivable). amount < 0 : we owe party (payable) */
+function partyTx(pid){const tx=[];
+  DB.phones.filter(p=>p.partyId===pid).forEach(p=>{
+    if(p.status==='returned')tx.push({date:p.date,ts:p.ts,ref:'PUR-'+p.pno,desc:`Purchase returned: ${p.brand} ${p.model}`,amount:num(p.paid),note:`Paid ${rs(p.paid)} to be refunded`});
+    else tx.push({date:p.date,ts:p.ts,ref:'PUR-'+p.pno,desc:`${p.tradeIn?'Trade-in':'Purchase'}: ${p.brand} ${p.model}`,amount:-(num(p.cost)-num(p.paid)),note:`Total ${rs(p.cost)}, paid ${rs(p.paid)}`,phoneId:p.id});});
+  DB.sales.filter(s=>s.partyId===pid).forEach(s=>tx.push({date:s.date,ts:s.ts,ref:'INV-'+s.invoice,desc:`Sale: ${s.title}`,amount:num(s.price)-num(s.received),note:`Total ${rs(s.price)}, received ${rs(s.received)}`,saleId:s.id}));
+  DB.payments.filter(x=>x.partyId===pid).forEach(x=>tx.push({date:x.date,ts:x.ts,ref:x.vno,desc:(x.type==='received'?'Payment received':'Payment made')+(x.note?' - '+x.note:''),amount:x.type==='received'?-num(x.amount):num(x.amount),note:x.method,payId:x.id}));
+  return tx.sort((a,b)=>((a.date||'')+(a.ts||''))>((b.date||'')+(b.ts||''))?1:-1);}
+const partyBal=pid=>sum(partyTx(pid),'amount');
+function lenaDena(){let rec=0,pay=0;DB.parties.forEach(p=>{const b=partyBal(p.id);if(b>0)rec+=b;else pay-=b;});return{rec,pay};}
+
+/* ============ CASH BOOK ============ */
+function cashMoves(){const m=[];const add=(date,ts,acc,amt,desc,ref)=>{amt=num(amt);if(!amt)return;m.push({date,ts:ts||'',acc:ACCOUNTS.includes(acc)?acc:'Cash',in:amt>0?amt:0,out:amt<0?-amt:0,desc,ref:ref||''});};
+  DB.phones.forEach(p=>add(p.date,p.ts,p.method,-num(p.paid),`Purchase: ${p.brand} ${p.model} (${p.seller||''})`,'PUR-'+p.pno));
+  DB.sales.forEach(s=>add(s.date,s.ts,s.method,num(s.received),`Sale: ${s.title} (${s.customer||'Walk-in'})`,'INV-'+s.invoice));
+  DB.payments.forEach(x=>{const p=party(x.partyId);add(x.date,x.ts,x.method,x.type==='received'?num(x.amount):-num(x.amount),`${x.type==='received'?'Received from':'Paid to'} ${p?p.name:'-'}`,x.vno);});
+  DB.expenses.forEach(e=>add(e.date,e.ts,e.method,-num(e.amount),`Expense: ${e.cat}${e.note?' - '+e.note:''}`,e.vno));
+  DB.accBuys.forEach(b=>{const a=DB.accessories.find(x=>x.id===b.accId);add(b.date,b.ts,b.method,-num(b.total),`Accessory stock: ${a?a.name:''} x${b.qty}`,'');});
+  DB.accSales.forEach(s=>add(s.date,s.ts,s.method,num(s.price)*num(s.qty),`Accessory sale: ${s.name} x${s.qty}`,''));
+  DB.repairs.forEach(r=>{const ref='JOB-'+r.job;
+    if(r.advance!=null){add(r.date,r.ts,r.method,num(r.advance),`Repair advance: ${r.device} (${r.customer})`,ref);if(num(r.received)-num(r.advance))add(r.deliveredDate||r.date,r.ts,r.method,num(r.received)-num(r.advance),`Repair charges: ${r.device} (${r.customer})`,ref);}
+    else add(r.deliveredDate||r.date,r.ts,r.method,num(r.received),`Repair charges: ${r.device} (${r.customer})`,ref);
+    if(num(r.refund))add(r.refundDate||r.date,r.ts,r.method,-num(r.refund),`Advance refunded (job cancelled): ${r.device} (${r.customer})`,ref);
+    add(r.date,r.ts,'Cash',-num(r.partsCost),`Repair parts bought: ${r.device}`,ref);});
+  DB.cashEntries.forEach(c=>{if(c.type==='transfer'){add(c.date,c.ts,c.from,-num(c.amount),`Transfer to ${c.to}${c.note?' - '+c.note:''}`,c.vno);add(c.date,c.ts,c.to,num(c.amount),`Transfer from ${c.from}${c.note?' - '+c.note:''}`,c.vno);}
+    else add(c.date,c.ts,c.method,c.type==='in'?num(c.amount):-num(c.amount),`${c.cat}${c.note?' - '+c.note:''}`,c.vno);});
+  return m.sort((a,b)=>(a.date+a.ts)>(b.date+b.ts)?1:-1);}
+function balances(before){const b={};ACCOUNTS.forEach(a=>b[a]=num(DB.settings.opening[a]));cashMoves().forEach(x=>{if(before&&x.date>=before)return;b[x.acc]+=x.in-x.out;});return b;}
+
+/* ============ STATS ============ */
+/* every accessory sold: standalone accessory sales + accessories inside phone invoices */
+const accLines=()=>[...DB.accSales,...DB.sales.flatMap(s=>(s.items||[]).filter(i=>i.kind==='acc').map(i=>({id:s.id+i.accId,accId:i.accId,name:i.name,qty:num(i.qty),price:num(i.price),cost:num(i.cost),method:s.method,date:s.date,ts:s.ts,inv:s.invoice,saleId:s.id})))];
+const phoneLines=L=>L.flatMap(s=>(s.items||[]).filter(i=>i.kind==='phone').map(i=>({...i,date:s.date,sale:s})));
+const repParts=r=>num(r.partsCost)+sum(r.parts||[],x=>num(x.cost)*num(x.qty));
+function stats(from,to){const inR=d=>d>=from&&d<=to;
+  const sales=DB.sales.filter(s=>inR(s.date)),acc=accLines().filter(s=>inR(s.date)),ph=phoneLines(sales),
+    rep=DB.repairs.filter(r=>r.status==='delivered'&&inR(r.deliveredDate||r.date)),exp=DB.expenses.filter(e=>inR(e.date)),pur=DB.phones.filter(p=>inR(p.date));
+  const o={count:ph.length,phoneRev:sum(ph,'price'),phoneCost:sum(ph,'cost'),accRev:sum(acc,x=>x.price*x.qty),accCost:sum(acc,x=>x.cost*x.qty),accCount:sum(acc,'qty'),discount:sum(sales,'discount'),
+    repRev:sum(rep,'charges'),repCost:sum(rep,repParts),repCount:rep.length,exp:sum(exp,'amount'),purCount:pur.length,purTotal:sum(pur,'cost'),sales,ph,acc,rep,expL:exp,pur};
+  o.phoneProfit=o.phoneRev-o.phoneCost;o.accProfit=o.accRev-o.accCost;o.repProfit=o.repRev-o.repCost;
+  o.revenue=o.phoneRev+o.accRev+o.repRev-o.discount;o.gross=o.phoneProfit+o.accProfit+o.repProfit-o.discount;o.net=o.gross-o.exp;return o;}
+
+/* ============ NAV ============ */
+const NAV=[['Main',[['dashboard','Dashboard','grid']]],
+ ['Transactions',[['sale','Sales','cart'],['purchase','Purchases','inbox'],['repairs','Repairs','wrench']]],
+ ['Stock',[['inventory','Inventory','box'],['accessories','Accessories','head']]],
+ ['Accounts',[['customers','Customers','users'],['suppliers','Suppliers','truck'],['cashbook','Cash Book','book'],['vouchers','Vouchers','receipt'],['expenses','Expenses','wallet']]],
+ ['Analysis',[['reports','Reports','chart']]],
+ ['System',[['activity','Activity Log','clock'],['settings','Settings','cog']]]];
+const TITLES={party:'Party Ledger'};NAV.forEach(g=>g[1].forEach(([k,l])=>TITLES[k]=l));
+/* which permission each screen needs (salesman sees only the first group) */
+const VIEW_PERM={dashboard:'',sale:'sell',purchase:'buy',repairs:'repair',inventory:'',accessories:'acc',customers:'customers',party:'customers',suppliers:'owner',cashbook:'owner',vouchers:'owner',expenses:'owner',reports:'owner',activity:'owner',settings:'owner'};
+const viewOk=v=>!VIEW_PERM[v]||can(VIEW_PERM[v]);
+const state={view:'dashboard',q:{},filter:{},preset:'month',from:'',to:'',partyId:null,repTab:'pl',cbAcc:'all',vType:'all'};
+function navOf(v){return v==='party'?(party(state.partyId)?.type==='dealer'?'suppliers':'customers'):v;}
+function go(v,extra){Object.assign(state,{view:v},extra||{});toggleSide(false);render();window.scrollTo(0,0);}
+function toggleSide(o){$('#side').classList.toggle('open',o);$('#scrim').classList.toggle('show',o);}
+function drawSide(){const cnt={inventory:DB.phones.filter(p=>p.status==='in_stock').length,repairs:DB.repairs.filter(r=>r.status!=='delivered'&&r.status!=='cancelled').length};const cur=navOf(state.view);
+  $('#side').innerHTML=`<div class="brand"><div class="lg">${I('phone',19)}</div><div><b>${esc(DB.settings.shopName)}</b><small>Mobile Shop Manager</small></div></div>
+  ${NAV.map(([g,items])=>{const its=items.filter(([k])=>viewOk(k));return its.length?`<div class="grp">${g}</div>${its.map(([k,l,ic])=>`<button class="nav ${cur===k?'on':''}" onclick="go('${k}')">${I(ic,17)}${l}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</button>`).join('')}`:''}).join('')}
+  <div class="foot">${hasLogin()?`<div class="me">${I('user',15)} <b>${esc(who())}</b> <span>${ME&&ME.role==='salesman'?'Salesman':'Owner'}</span><button class="btn sm ol" onclick="lockApp()">${I('lock',13)} Lock</button></div>`:''}
+  <div id="saveSt" class="savest"></div><div>Version 3.0 · ${STORE.mode==='file'?'Data saved on disk':'Works offline'}</div></div>`;drawSaveState();}
+function render(){if(!viewOk(state.view))state.view='dashboard';drawSide();$('#pageTitle').textContent=TITLES[state.view]||'';document.title=(TITLES[state.view]||'')+' - '+DB.settings.shopName;
+  $('#app').innerHTML=(V[state.view]||V.dashboard)();(AFTER[state.view]||(()=>{}))();}
+
+/* ============ SHARED UI ============ */
+const stat=(ic,l,v,s='',cls='')=>`<div class="stat"><div class="si ${cls}">${I(ic,19)}</div><div><div class="l">${l}</div><div class="v ${cls==='g'?'g':cls==='r'?'rd':''}">${v}</div><div class="s">${s}</div></div></div>`;
+const empty=(ic,t)=>`<div class="empty">${I(ic,42)}<div>${t}</div></div>`;
+const ph=(t,s,a='')=>`<div class="ph"><div><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div><div class="acts">${a}</div></div>`;
+const ib=(ic,fn,title,cls='')=>`<button class="ibtn ${cls}" title="${title}" onclick="event.stopPropagation();${fn}">${I(ic,16)}</button>`;
+const statusB=s=>({in_stock:'<span class="badge b-g">In Stock</span>',sold:'<span class="badge b-b">Sold</span>',returned:'<span class="badge b-x">Returned</span>'}[s]||'');
+const balTxt=b=>b>0?`<span class="or b">${rs(b)}</span> <span class="sub">Receivable</span>`:b<0?`<span class="rd b">${rs(-b)}</span> <span class="sub">Payable</span>`:`<span class="g b">Settled</span>`;
+const PRESETS=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['lmonth','Last month'],['year','This year'],['all','All time'],['custom','Custom']];
+function rangeOf(){const t=today(),p=state.preset;
+  if(p==='today')return[t,t];if(p==='yday'){const y=addDays(t,-1);return[y,y]}if(p==='week')return[addDays(t,-6),t];
+  if(p==='month')return[t.slice(0,8)+'01',t];if(p==='year')return[t.slice(0,5)+'01-01',t];
+  if(p==='lmonth'){const d=new Date(t.slice(0,8)+'01T12:00');d.setDate(0);const e=isoD(d);return[e.slice(0,8)+'01',e]}
+  if(p==='all')return['0000-01-01','9999-12-31'];return[state.from||t.slice(0,8)+'01',state.to||t];}
+function rangeBar(){const[f,t]=rangeOf();return `<div class="bar"><select onchange="state.preset=this.value;render()">${PRESETS.map(([k,l])=>`<option value="${k}" ${state.preset===k?'selected':''}>${l}</option>`).join('')}</select>
+  ${state.preset==='custom'?`<input type="date" value="${f}" onchange="state.from=this.value;render()"><span class="mt">to</span><input type="date" value="${t}" onchange="state.to=this.value;render()">`:`<span class="mt">${state.preset==='all'?'All records':fdate(f)+' – '+fdate(t)}</span>`}</div>`;}
+const qv=k=>state.q[k]||'';
+const searchIn=(k,ph,fn)=>`<input class="grow" placeholder="${ph}" value="${esc(qv(k))}" oninput="state.q['${k}']=this.value;${fn}()">`;
+const tbl=(head,rows,foot='')=>`<div class="tw"><table><thead><tr>${head.map(h=>{const n=h.startsWith('#');return `<th class="${n?'n':''}">${n?h.slice(1):h}</th>`}).join('')}</tr></thead><tbody>${rows}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table></div>`;
+const hasDemo=()=>['phones','sales','parties','payments','expenses','accessories','accSales','repairs','cashEntries'].some(k=>DB[k].some(x=>x.demo));
+
+/* ============ VIEWS ============ */
+const V={},AFTER={};
+
+V.dashboard=()=>{const t=today(),m=t.slice(0,8)+'01',st=stats(t,t),ms=stats(m,t);
+  const inStock=DB.phones.filter(p=>p.status==='in_stock'),{rec,pay}=lenaDena(),bal=balances(),totBal=sum(ACCOUNTS,a=>bal[a]);
+  const aging=inStock.filter(p=>daysSince(p.date)>=num(DB.settings.agingDays||30));
+  const lb=DB.settings.lastBackup,needBk=can('settings')&&(DB.phones.length||DB.sales.length)&&!hasDemo()&&(STORE.mode==='file'?!DB.settings.backupDir&&(!lb||daysSince(lb)>=7):(!lb||daysSince(lb)>=7));
+  const cp=CP();
+  const days=[...Array(14)].map((_,i)=>{const d=addDays(t,i-13);const s=stats(d,d);return{d,v:s.gross,r:s.revenue}});const mx=Math.max(1,...days.map(x=>Math.abs(x.v)));
+  const recent=[...DB.sales.map(s=>({...s,k:'s'})),...DB.phones.map(p=>({...p,k:'p'}))].sort(byDateDesc).slice(0,8);
+  const openRep=DB.repairs.filter(r=>r.status!=='delivered'&&r.status!=='cancelled');
+  const brands={};ms.ph.forEach(s=>{brands[s.brand]=(brands[s.brand]||0)+1;});
+  const low=DB.accessories.filter(a=>a.qty<=num(DB.settings.lowStock));
+  return `${hasDemo()&&!DEMO?`<div class="banner i">${I('db',18)}<div><b>Demo data is loaded.</b> Remove it before you start entering your real records.</div><button class="btn sm" onclick="removeDemo()">${I('trash',14)} Remove demo data</button></div>`:''}
+  ${needBk?`<div class="banner w">${I('alert',18)}<div>${STORE.mode==='file'?'Automatic backups are being saved <b>on this laptop only</b>. If the laptop is lost or damaged they are lost too. Choose a USB / Google Drive / second-drive folder in Settings.':(lb?`Last backup was ${daysSince(lb)} days ago.`:'You have not taken a backup yet.')+' Keep your data safe.'}</div><button class="btn sm" onclick="${STORE.mode==='file'?"go('settings')":'backup()'}">${I('down',14)} ${STORE.mode==='file'?'Set backup folder':'Backup now'}</button></div>`:''}
+  ${STORE.bkErr&&can('settings')?`<div class="banner w">${I('alert',18)}<div>Backup to your extra folder failed: ${esc(STORE.bkErr)}. Plug in the USB / check the folder in Settings.</div></div>`:''}
+  ${licBanner()}
+  <div class="quick">
+    ${can('sell')?`<button onclick="saleForm()"><span class="qi">${I('cart')}</span>New Sale</button>`:''}
+    ${can('buy')?`<button onclick="purchaseForm()"><span class="qi">${I('inbox')}</span>New Purchase</button>`:''}
+    ${can('repair')?`<button onclick="repairForm()"><span class="qi">${I('wrench')}</span>Repair Job</button>`:''}
+    ${can('receive')?`<button onclick="voucherForm('received')"><span class="qi">${I('in')}</span>Receive Payment</button>`:''}
+    ${can('owner')?`<button onclick="voucherForm('given')"><span class="qi">${I('out')}</span>Make Payment</button>
+    <button onclick="expenseForm()"><span class="qi">${I('wallet')}</span>Add Expense</button>`:''}
+  </div>
+  <div class="grid">
+    ${stat('cart',"Today's Sales",rs(st.revenue),`${st.count} phones · ${st.accCount} accessories`)}
+    ${cp?stat('trend',"Today's Profit",rs(st.net),`Gross ${rs(st.gross)} · Expenses ${rs(st.exp)}`,st.net>=0?'g':'r'):''}
+    ${cp?stat('chart','This Month Net Profit',rs(ms.net),`${ms.count} phones sold · Revenue ${rs(ms.revenue)}`,ms.net>=0?'g':'r'):''}
+    ${cp?stat('cash','Cash in Hand',rs(bal.Cash),`All accounts: ${rs(totBal)}`):''}
+    ${stat('box','Stock',inStock.length+' phones',cp?`Value ${rs(sum(inStock,'cost'))}`:'')}
+    ${cp?stat('in','Receivable',rs(rec),'Customers owe you','o'):''}
+    ${cp?stat('out','Payable',rs(pay),'You owe suppliers','r'):''}
+    ${stat('wrench','Pending Repairs',openRep.length,`${openRep.filter(r=>r.status==='ready').length} ready for delivery`)}
+  </div>
+  <div class="g2 ${cp?'':'hidden'}">
+    <div class="card"><h3>${I('chart',17)} Gross profit — last 14 days</h3>
+      <div class="bars">${days.map(x=>`<div title="${fdate(x.d)}: sales ${rs(x.r)}, profit ${rs(x.v)}"><small>${x.v?(Math.abs(x.v)>=1000?Math.round(x.v/1000)+'k':Math.round(x.v)):''}</small><i class="${x.v<0?'neg':''}" style="height:${Math.abs(x.v)/mx*80}%"></i>${new Date(x.d+'T12:00').getDate()}</div>`).join('')}</div></div>
+    <div class="card"><h3>${I('alert',17)} Needs attention</h3>
+      ${tbl(['Item','#Detail'],[
+        `<tr class="click" onclick="go('inventory')"><td>Old stock (${DB.settings.agingDays}+ days)</td><td class="n ${aging.length?'rd b':''}">${aging.length} phones · ${rs(sum(aging,'cost'))}</td></tr>`,
+        `<tr class="click" onclick="go('accessories')"><td>Low accessory stock</td><td class="n ${low.length?'rd b':''}">${low.length} items</td></tr>`,
+        `<tr class="click" onclick="go('repairs')"><td>Repairs ready to deliver</td><td class="n">${openRep.filter(r=>r.status==='ready').length}</td></tr>`,
+        `<tr class="click" onclick="go('repairs')"><td>Repairs overdue</td><td class="n ${openRep.filter(r=>r.due&&r.due<t).length?'rd b':''}">${openRep.filter(r=>r.due&&r.due<t).length}</td></tr>`,
+        `<tr class="click" onclick="go('customers')"><td>Customer credit outstanding</td><td class="n or b">${rs(rec)}</td></tr>`,
+        `<tr><td>Top brand this month</td><td class="n">${Object.entries(brands).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`${esc(b)} (${n})`)[0]||'-'}</td></tr>`].join(''))}
+    </div>
+  </div>
+  <div class="card"><h3>${I('clock',17)} Recent activity</h3>
+  ${recent.length?tbl(['Date','Type','Item','Party','#Amount',cp?'#Profit':'#Status'],recent.map(x=>x.k==='s'
+    ?`<tr class="click" onclick="saleDetail('${x.id}')"><td>${fdate(x.date)}</td><td><span class="badge b-b">Sale</span></td><td>${esc(x.title)}</td><td>${esc(x.customer||'Walk-in')}</td><td class="n">${rs(x.price)}</td><td class="n ${x.price-x.cost>=0?'g':'rd'}">${cp?rs(x.price-x.cost):''}</td></tr>`
+    :`<tr class="click" onclick="phoneDetail('${x.id}')"><td>${fdate(x.date)}</td><td><span class="badge b-o">Purchase</span></td><td>${esc(x.brand)} ${esc(x.model)}</td><td>${esc(x.seller||'-')}</td><td class="n">${cp?rs(x.cost):''}</td><td class="n">${statusB(x.status)}</td></tr>`).join('')):empty('phone','No activity yet. Start with "New Purchase" to add your first phone.')}
+  </div>
+`;};
+
+/* ---- SALES ---- */
+V.sale=()=>{const[f,t]=rangeOf(),L=DB.sales.filter(s=>s.date>=f&&s.date<=t);
+  return ph('Sales','Phones and accessories sold with invoice, discount, profit and credit',`<button class="btn" onclick="saleForm()">${I('plus',16)} New Sale</button>`)+rangeBar()+
+  `<div class="grid">${stat('cart','Phones sold',phoneLines(L).length,`${L.length} invoices`)}${stat('cash','Sale amount',rs(sum(L,'price')),sum(L,'discount')?`Discount given ${rs(sum(L,'discount'))}`:'')}${CP()?stat('trend','Profit',rs(sum(L,s=>s.price-s.cost)),'','g'):''}${stat('in','Unpaid (credit)',rs(sum(L,s=>Math.max(0,s.price-s.received-num(s.tradeValue)))),'','o')}</div>
+  <div class="bar">${searchIn('sale','Search invoice, phone, IMEI, customer...','drawSales')}</div><div id="list"></div>`;};
+AFTER.sale=()=>drawSales();
+const saleImeis=s=>(s.items||[]).filter(i=>i.kind==='phone').map(i=>i.imei).filter(Boolean);
+function drawSales(){const[f,t]=rangeOf(),q=qv('sale').toLowerCase().trim(),cp=CP(),qi=normImei(q);
+  const L=DB.sales.filter(s=>s.date>=f&&s.date<=t&&(!q||[s.invoice,s.title,...(s.items||[]).map(i=>i.title||i.name),s.customer,s.cphone].join(' ').toLowerCase().includes(q)||(qi&&saleImeis(s).some(x=>x.includes(qi))))).sort(byDateDesc);
+  $('#list').innerHTML=L.length?tbl(['Invoice','Date','Items','IMEI','Customer','#Total','#Received','#Balance',...(cp?['#Profit']:[]),''],L.map(s=>{const b=s.price-s.received-num(s.tradeValue),im=saleImeis(s);return `<tr class="click" onclick="saleDetail('${s.id}')">
+    <td class="b">INV-${s.invoice}</td><td>${fdate(s.date)}</td><td>${esc(s.title)}${s.tradeInId?' <span class="badge b-o">Trade-in</span>':''}${num(s.discount)?` <span class="badge b-x">-${rs(s.discount)}</span>`:''}${s.edited?' <span class="badge b-x">Edited</span>':''}</td><td class="sub">${esc(im[0]||'-')}${im.length>1?` +${im.length-1}`:''}</td><td>${esc(s.customer||'Walk-in')}</td>
+    <td class="n">${rs(s.price)}</td><td class="n">${rs(s.received)}</td><td class="n ${b>0?'or b':''}">${b?rs(b):'-'}</td>${cp?`<td class="n ${s.price-s.cost>=0?'g':'rd'}">${rs(s.price-s.cost)}</td>`:''}
+    <td><div class="tact">${ib('print',`printReceipt('${s.id}')`,'Print receipt')}${can('editSale')?ib('edit',`saleForm(null,'${s.id}')`,'Edit sale')+ib('undo',`cancelSale('${s.id}')`,'Cancel sale'):''}</div></td></tr>`}).join(''),
+    `<tr><td colspan="5">${L.length} invoices</td><td class="n">${rs(sum(L,'price'))}</td><td class="n">${rs(sum(L,'received'))}</td><td></td>${cp?`<td class="n g">${rs(sum(L,s=>s.price-s.cost))}</td>`:''}<td></td></tr>`):empty('cart','No sales in this period');}
+
+/* ---- PURCHASES ---- */
+V.purchase=()=>{const[f,t]=rangeOf(),L=DB.phones.filter(p=>p.date>=f&&p.date<=t);
+  return ph('Purchases','Phones bought from suppliers and customers',`<button class="btn" onclick="purchaseForm()">${I('plus',16)} New Purchase</button>`)+rangeBar()+
+  `<div class="grid">${stat('inbox','Phones bought',L.length,'')}${stat('cash','Purchase amount',rs(sum(L,'cost')),'')}${stat('out','Paid',rs(sum(L,'paid')),'')}${stat('alert','Unpaid',rs(sum(L.filter(p=>p.status!=='returned'),p=>p.cost-p.paid)),'','r')}</div>
+  <div class="bar">${searchIn('pur','Search IMEI, model, supplier, PUR no...','drawPur')}</div><div id="list"></div>`;};
+AFTER.purchase=()=>drawPur();
+function drawPur(){const[f,t]=rangeOf(),q=qv('pur').toLowerCase().trim();
+  const qi=normImei(q);
+  const L=DB.phones.filter(p=>p.date>=f&&p.date<=t&&(!q||['PUR-'+p.pno,p.bill,p.brand,p.model,p.imei1,p.imei2,p.seller,p.ref].join(' ').toLowerCase().includes(q)||(qi&&imeiOf(p).some(x=>x.includes(qi))))).sort(byDateDesc);
+  $('#list').innerHTML=L.length?tbl(['No.','Date','Phone','IMEI','Supplier','#Cost','#Paid','#Balance','Status',''],L.map(p=>`<tr class="click" onclick="phoneDetail('${p.id}')">
+    <td class="b">PUR-${p.pno}${p.bill?`<div class="sub">${esc(p.bill)}</div>`:''}</td><td>${fdate(p.date)}</td><td>${esc(p.brand)} ${esc(p.model)} <span class="sub">${esc(p.storage||'')}</span>${p.tradeIn?' <span class="badge b-o">Trade-in</span>':''}</td><td class="sub">${esc(p.imei1||'-')}</td>
+    <td>${esc(p.seller||'-')}</td><td class="n">${rs(p.cost)}</td><td class="n">${rs(p.paid)}</td><td class="n ${p.cost-p.paid>0&&p.status!=='returned'?'rd b':''}">${p.cost-p.paid?rs(p.cost-p.paid):'-'}</td><td>${statusB(p.status)}</td>
+    <td><div class="tact">${can('editPurchase')?ib('edit',`purchaseForm('${p.id}')`,'Edit')+ib('trash',`delPhone('${p.id}')`,'Delete'):''}</div></td></tr>`).join(''),
+    `<tr><td colspan="5">${L.length} purchases</td><td class="n">${rs(sum(L,'cost'))}</td><td class="n">${rs(sum(L,'paid'))}</td><td></td><td colspan="2"></td></tr>`):empty('inbox','No purchases in this period');}
+
+/* ---- INVENTORY ---- */
+V.inventory=()=>{const S=DB.phones.filter(p=>p.status==='in_stock'),ag=num(DB.settings.agingDays||30);
+  const br={};S.forEach(p=>{br[p.brand]=br[p.brand]||{n:0,c:0,e:0};br[p.brand].n++;br[p.brand].c+=num(p.cost);br[p.brand].e+=num(p.expected||p.cost);});
+  const fl=state.filter;
+  const cp=CP();
+  return ph('Inventory','Every phone in your shop, with IMEI and stock age',`${can('price')?`<button class="btn ol" onclick="bulkPrice('phone')">${I('tag',16)} Bulk price change</button>`:''}${cp?`<button class="btn ol" onclick="csv('stock')">${I('down',16)} Export</button>`:''}${can('buy')?`<button class="btn" onclick="purchaseForm()">${I('plus',16)} Add Phone</button>`:''}`)+
+  `<div class="grid">${stat('box','Phones in stock',S.length,'')}${cp?stat('cash','Stock value (cost)',rs(sum(S,'cost')),'')+stat('trend','Expected sale value',rs(sum(S,p=>p.expected||p.cost)),`Expected profit ${rs(sum(S,p=>(p.expected||p.cost)-p.cost))}`,'g'):''}${stat('clock',`Older than ${ag} days`,S.filter(p=>daysSince(p.date)>=ag).length,'Sell these first','r')}</div>
+  <div class="bar">${searchIn('inv','Search IMEI, model, colour, supplier...','drawInv')}
+   <select onchange="state.filter.st=this.value;drawInv()">${[['in_stock','In stock'],['sold','Sold'],['returned','Returned'],['all','All statuses']].map(([k,l])=>`<option value="${k}" ${(fl.st||'in_stock')===k?'selected':''}>${l}</option>`).join('')}</select>
+   <select onchange="state.filter.br=this.value;drawInv()"><option value="">All brands</option>${[...new Set(DB.phones.map(p=>p.brand))].sort().map(b=>`<option ${fl.br===b?'selected':''}>${esc(b)}</option>`).join('')}</select>
+   <select onchange="state.filter.cd=this.value;drawInv()"><option value="">All conditions</option>${CONDS.map(c=>`<option ${fl.cd===c?'selected':''}>${c}</option>`).join('')}</select>
+   <select onchange="state.filter.pt=this.value;drawInv()"><option value="">PTA: all</option>${PTAS.map(c=>`<option ${fl.pt===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div id="list"></div>
+  ${Object.keys(br).length&&cp?`<div class="card" style="margin-top:16px"><h3>${I('chart',17)} Stock by brand</h3>${tbl(['Brand','#Qty','#Cost value','#Expected value'],Object.entries(br).sort((a,b)=>b[1].c-a[1].c).map(([b,v])=>`<tr><td>${esc(b)}</td><td class="n">${v.n}</td><td class="n">${rs(v.c)}</td><td class="n">${rs(v.e)}</td></tr>`).join(''))}</div>`:''}`;};
+AFTER.inventory=()=>drawInv();
+const SEL={phone:new Set(),acc:new Set()};
+function invList(){const fl=state.filter,st=fl.st||'in_stock',q=qv('inv').toLowerCase().trim(),qi=normImei(q);
+  return DB.phones.filter(p=>(st==='all'||p.status===st)&&(!fl.br||p.brand===fl.br)&&(!fl.cd||p.condition===fl.cd)&&(!fl.pt||p.pta===fl.pt)&&(!q||[p.brand,p.model,p.seller,p.color,p.storage].join(' ').toLowerCase().includes(q)||(qi&&imeiOf(p).some(x=>x.includes(qi))))).sort(byDateDesc);}
+function drawInv(){const ag=num(DB.settings.agingDays||30),cp=CP(),bp=can('price');const L=invList();
+  const ck=bp?`<th style="width:30px"><input type="checkbox" title="Select all" ${L.length&&L.every(p=>SEL.phone.has(p.id))?'checked':''} onclick="event.stopPropagation();selAll('phone',this.checked)"></th>`:'';
+  $('#list').innerHTML=(SEL.phone.size&&bp?`<div class="banner i">${I('check',16)} <div><b>${SEL.phone.size}</b> phones selected</div><button class="btn sm" onclick="bulkPrice('phone')">${I('tag',14)} Change price</button><button class="btn sm ol" style="margin-left:0" onclick="SEL.phone.clear();drawInv()">Clear</button></div>`:'')+
+    (L.length?tbl(['Phone','IMEI 1','Condition','PTA','Supplier','Bought','#Days',...(cp?['#Cost']:[]),'#Target','Status',''],L.map(p=>{const d=daysSince(p.date);return `<tr class="click" onclick="phoneDetail('${p.id}')">
+    ${bp?`<td onclick="event.stopPropagation()"><input type="checkbox" ${SEL.phone.has(p.id)?'checked':''} onchange="selOne('phone','${p.id}',this.checked)"></td>`:''}
+    <td><b>${esc(p.brand)} ${esc(p.model)}</b> <span class="sub">${esc([p.storage,p.ram,p.color].filter(Boolean).join(' / '))}</span></td><td class="sub">${esc(p.imei1||'-')}</td><td>${esc(p.condition)}</td><td>${esc(p.pta)}</td><td>${esc(p.seller||'-')}</td>
+    <td>${fdate(p.date)}</td><td class="n ${p.status==='in_stock'&&d>=ag?'rd b':''}">${p.status==='in_stock'?d:'-'}</td>${cp?`<td class="n">${rs(p.cost)}</td>`:''}<td class="n">${p.expected?rs(p.expected):'-'}</td><td>${statusB(p.status)}</td>
+    <td><div class="tact">${p.status==='in_stock'&&can('sell')?`<button class="btn sm gr" onclick="event.stopPropagation();saleForm('${p.id}')">Sell</button>`:''}${can('editPurchase')?ib('edit',`purchaseForm('${p.id}')`,'Edit'):''}</div></td></tr>`}).join(''),
+    `<tr>${bp?'<td></td>':''}<td colspan="7">${L.length} phones</td>${cp?`<td class="n">${rs(sum(L,'cost'))}</td>`:''}<td colspan="3"></td></tr>`).replace('<th class="">Phone</th>',ck+'<th class="">Phone</th>'):empty('box','No phones match your filters'));}
+function selOne(k,id,on){on?SEL[k].add(id):SEL[k].delete(id);k==='phone'?drawInv():drawAcc();}
+function selAll(k,on){const L=k==='phone'?invList():accList();L.forEach(x=>on?SEL[k].add(x.id):SEL[k].delete(x.id));k==='phone'?drawInv():drawAcc();}
+
+/* ---- REPAIRS ---- */
+const repB=s=>({received:'<span class="badge b-x">Received</span>',working:'<span class="badge b-o">In progress</span>',ready:'<span class="badge b-b">Ready</span>',delivered:'<span class="badge b-g">Delivered</span>',cancelled:'<span class="badge b-r">Cancelled</span>'}[s]||'');
+V.repairs=()=>{const R=DB.repairs,open=R.filter(r=>r.status!=='delivered'&&r.status!=='cancelled'),f=state.filter.rep||'open',m=today().slice(0,8)+'01',done=R.filter(r=>r.status==='delivered'&&(r.deliveredDate||r.date)>=m);
+  return ph('Repairs','Job cards, technicians, charges and delivery',`<button class="btn" onclick="repairForm()">${I('plus',16)} New Repair Job</button>`)+
+  `<div class="grid">${stat('wrench','Open jobs',open.length,`${open.filter(r=>r.status==='ready').length} ready`)}${stat('clock','Overdue',open.filter(r=>r.due&&r.due<today()).length,'Past promised date','r')}${stat('check','Delivered this month',done.length,'')}${CP()?stat('trend','Repair profit (month)',rs(sum(done,r=>r.charges-repParts(r))),'','g'):''}</div>
+  <div class="bar"><div class="chips">${[['open','Open'],['received','Received'],['working','In progress'],['ready','Ready'],['delivered','Delivered'],['cancelled','Cancelled'],['all','All']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="state.filter.rep='${k}';render()">${l}</button>`).join('')}</div>${searchIn('rep','Search job, customer, device, IMEI...','drawRep')}</div><div id="list"></div>`;};
+AFTER.repairs=()=>drawRep();
+function drawRep(){const f=state.filter.rep||'open',q=qv('rep').toLowerCase().trim(),t=today();
+  const L=DB.repairs.filter(r=>(f==='all'||(f==='open'?r.status!=='delivered'&&r.status!=='cancelled':r.status===f))&&(!q||[r.job,r.customer,r.phone,r.device,r.imei,r.issue,r.tech].join(' ').toLowerCase().includes(q))).sort(byDateDesc);
+  $('#list').innerHTML=L.length?tbl(['Job','Received','Customer','Device','Problem','Technician','Due','#Charges','#Advance','Status',''],L.map(r=>`<tr class="click" onclick="repairForm('${r.id}')">
+    <td class="b">JOB-${r.job}</td><td>${fdate(r.date)}</td><td>${esc(r.customer)}<div class="sub">${esc(r.phone||'')}</div></td><td>${esc(r.device)}</td><td class="wr">${esc(r.issue)}</td><td>${esc(r.tech||'-')}</td>
+    <td class="${r.due&&r.due<t&&r.status!=='delivered'?'rd b':''}">${r.due?fdate(r.due):'-'}</td><td class="n">${rs(r.charges)}</td><td class="n">${rs(r.received)}</td><td>${repB(r.status)}</td>
+    <td><div class="tact">${r.status!=='delivered'&&r.status!=='cancelled'?`<button class="btn sm gr" onclick="event.stopPropagation();deliverRep('${r.id}')">Deliver</button>`:''}${ib('print',`printJob('${r.id}')`,'Print job card')}</div></td></tr>`).join('')):empty('wrench','No repair jobs here');}
+
+/* ---- ACCESSORIES ---- */
+V.accessories=()=>{const t=today(),m=t.slice(0,8)+'01',AL=accLines(),ts=AL.filter(s=>s.date===t),msl=AL.filter(s=>s.date>=m),cp=CP();
+  return ph('Accessories','Chargers, covers, glass, handsfree, repair parts and other items',`${can('price')?`<button class="btn ol" onclick="bulkPrice('acc')">${I('tag',16)} Bulk price change</button>`:''}${can('editPurchase')?`<button class="btn" onclick="accForm()">${I('plus',16)} New Item</button>`:''}`)+
+  `<div class="grid">${stat('head','Items',DB.accessories.length,`${sum(DB.accessories,'qty')} pieces in stock`)}${cp?stat('cash','Stock value',rs(sum(DB.accessories,a=>a.qty*a.cost)),''):''}${stat('cart','Sold today',sum(ts,'qty')+' pcs',rs(sum(ts,s=>s.price*s.qty)))}${cp?stat('trend','Profit this month',rs(sum(msl,s=>(s.price-s.cost)*s.qty)),'','g'):''}</div>
+  <div class="bar">${searchIn('acc','Search item...','drawAcc')}</div><div id="list"></div>
+  <div class="card" style="margin-top:16px"><h3>${I('clock',17)} Recent accessory sales</h3>${AL.length?tbl(['Date','Item','#Qty','#Price','#Total',...(cp?['#Profit']:[]),'Account',''],[...AL].sort(byDateDesc).slice(0,25).map(s=>`<tr ${s.saleId?`class="click" onclick="saleDetail('${s.saleId}')"`:''}><td>${fdate(s.date)}</td><td>${esc(s.name)}${s.inv?` <span class="badge b-b">INV-${s.inv}</span>`:''}</td><td class="n">${s.qty}</td><td class="n">${rs(s.price)}</td><td class="n">${rs(s.price*s.qty)}</td>${cp?`<td class="n g">${rs((s.price-s.cost)*s.qty)}</td>`:''}<td>${esc(s.method)}</td><td><div class="tact">${!s.saleId&&can('delete')?ib('trash',`delAccSale('${s.id}')`,'Delete sale'):''}</div></td></tr>`).join('')):empty('head','No accessory sales yet')}</div>`;};
+AFTER.accessories=()=>drawAcc();
+const accList=()=>{const q=qv('acc').toLowerCase().trim();return DB.accessories.filter(a=>!q||a.name.toLowerCase().includes(q));};
+function drawAcc(){const low=num(DB.settings.lowStock),L=accList(),cp=CP(),bp=can('price'),ow=can('editPurchase');
+  const ck=bp?`<th style="width:30px"><input type="checkbox" title="Select all" ${L.length&&L.every(a=>SEL.acc.has(a.id))?'checked':''} onclick="selAll('acc',this.checked)"></th>`:'';
+  $('#list').innerHTML=(SEL.acc.size&&bp?`<div class="banner i">${I('check',16)} <div><b>${SEL.acc.size}</b> items selected</div><button class="btn sm" onclick="bulkPrice('acc')">${I('tag',14)} Change price</button><button class="btn sm ol" style="margin-left:0" onclick="SEL.acc.clear();drawAcc()">Clear</button></div>`:'')+
+   (L.length?tbl(['Item',...(cp?['#Cost']:[]),'#Sale price',...(cp?['#Margin']:[]),'#In stock',...(cp?['#Stock value']:[]),''],L.map(a=>`<tr>${bp?`<td><input type="checkbox" ${SEL.acc.has(a.id)?'checked':''} onchange="selOne('acc','${a.id}',this.checked)"></td>`:''}<td class="b">${esc(a.name)}</td>${cp?`<td class="n">${rs(a.cost)}</td>`:''}<td class="n">${rs(a.price)}</td>${cp?`<td class="n g">${rs(a.price-a.cost)}</td>`:''}
+    <td class="n ${a.qty<=low?'rd b':''}">${a.qty}${a.qty<=low?' (low)':''}</td>${cp?`<td class="n">${rs(a.qty*a.cost)}</td>`:''}
+    <td><div class="tact"><button class="btn sm gr" onclick="accSell('${a.id}')">Sell</button>${can('buy')?`<button class="btn sm gh" onclick="accBuy('${a.id}')">Restock</button>`:''}${ow?`${ib('edit',`accForm('${a.id}')`,'Edit')}${ib('trash',`delAcc('${a.id}')`,'Delete')}`:''}</div></td></tr>`).join('')).replace('<th class="">Item</th>',ck+'<th class="">Item</th>'):empty('head','No accessory items'));}
+
+/* ---- CUSTOMERS / SUPPLIERS ---- */
+function partyList(kind){const isSup=kind==='suppliers';const L0=DB.parties.filter(p=>isSup?p.type!=='customer':p.type!=='dealer').map(p=>({...p,bal:partyBal(p.id)}));
+  return ph(isSup?'Suppliers':'Customers',isSup?'Dealers, markets and people you buy phones from':'People who buy from you — credit and history',`<button class="btn" onclick="partyForm(null,'${isSup?'dealer':'customer'}')">${I('plus',16)} New ${isSup?'Supplier':'Customer'}</button>`)+
+  `<div class="grid">${stat(isSup?'truck':'users','Total',L0.length,'')}${stat('in','Receivable',rs(sum(L0.filter(p=>p.bal>0),'bal')),'They owe you','o')}${stat('out','Payable',rs(-sum(L0.filter(p=>p.bal<0),'bal')),'You owe them','r')}</div>
+  <div class="bar">${searchIn(kind,'Search name, phone, CNIC...','drawParties')}<select onchange="state.filter.${kind}=this.value;drawParties()">${[['','All'],['rec','Receivable'],['pay','Payable'],['zero','Settled']].map(([k,l])=>`<option value="${k}" ${(state.filter[kind]||'')===k?'selected':''}>${l}</option>`).join('')}</select></div><div id="list"></div>`;}
+V.customers=()=>partyList('customers');V.suppliers=()=>partyList('suppliers');
+AFTER.customers=AFTER.suppliers=()=>drawParties();
+function drawParties(){const kind=state.view,isSup=kind==='suppliers',q=qv(kind).toLowerCase().trim(),f=state.filter[kind]||'';
+  const L=DB.parties.filter(p=>isSup?p.type!=='customer':p.type!=='dealer').map(p=>({...p,bal:partyBal(p.id),biz:isSup?sum(DB.phones.filter(x=>x.partyId===p.id),'cost'):sum(DB.sales.filter(x=>x.partyId===p.id),'price')}))
+   .filter(p=>(!q||[p.name,p.phone,p.cnic].join(' ').toLowerCase().includes(q))&&(!f||(f==='rec'&&p.bal>0)||(f==='pay'&&p.bal<0)||(f==='zero'&&!p.bal))).sort((a,b)=>Math.abs(b.bal)-Math.abs(a.bal)||a.name.localeCompare(b.name));
+  $('#list').innerHTML=L.length?tbl(['Name','Phone','CNIC','Type',isSup?'#Total purchased':'#Total sales','#Balance',''],L.map(p=>`<tr class="click" onclick="go('party',{partyId:'${p.id}'})"><td class="b">${esc(p.name)}</td><td>${esc(p.phone||'-')}</td><td class="sub">${esc(p.cnic||'-')}</td><td>${typeLbl(p.type)}</td>
+    <td class="n">${rs(p.biz)}</td><td class="n">${balTxt(p.bal)}</td><td><div class="tact">${can('receive')?ib('in',`voucherForm('received','${p.id}')`,'Receive payment'):''}${can('owner')?ib('out',`voucherForm('given','${p.id}')`,'Make payment')+ib('edit',`partyForm('${p.id}')`,'Edit'):''}</div></td></tr>`).join('')):empty(isSup?'truck':'users','No records found');}
+
+V.party=()=>{const p=party(state.partyId);if(!p)return empty('user','Party not found');
+  const tx=partyTx(p.id),bal=sum(tx,'amount');let run=0;
+  const back=p.type==='dealer'?'suppliers':'customers';
+  const wa=bal>0?`Assalam o Alaikum ${p.name}, this is a reminder from ${DB.settings.shopName}: your outstanding balance is ${rs(bal)}. Thank you.`:`Assalam o Alaikum ${p.name}, account statement from ${DB.settings.shopName}: ${bal<0?'balance payable to you '+rs(-bal):'your account is settled'}.`;
+  return `<div class="ph"><div><button class="btn sm ol" onclick="go('${back}')" style="margin-bottom:8px">${I('back',14)} Back</button><h2>${esc(p.name)}</h2><p>${typeLbl(p.type)}${p.phone?' · '+esc(p.phone):''}${p.cnic?' · CNIC '+esc(p.cnic):''}${p.address?' · '+esc(p.address):''}</p></div>
+  <div class="acts">${can('receive')?`<button class="btn gr" onclick="voucherForm('received','${p.id}')">${I('in',16)} Receive Payment</button>`:''}${can('owner')?`<button class="btn" onclick="voucherForm('given','${p.id}')">${I('out',16)} Make Payment</button>`:''}
+  ${p.phone?`<a class="btn wa" target="_blank" href="https://wa.me/${waNum(p.phone)}?text=${encodeURIComponent(wa)}">${I('msg',16)} WhatsApp</a>`:''}
+  <button class="btn ol" onclick="printLedger('${p.id}')">${I('print',16)} Statement</button>${can('owner')?`<button class="btn ol" onclick="partyForm('${p.id}')">${I('edit',16)} Edit</button><button class="btn dg" onclick="delParty('${p.id}')">${I('trash',16)}</button>`:''}</div></div>
+  <div class="grid">${stat(bal>0?'in':bal<0?'out':'check','Current balance',rs(Math.abs(bal)),bal>0?'Receivable — they owe you':bal<0?'Payable — you owe them':'Settled',bal>0?'o':bal<0?'r':'g')}
+   ${stat('cart','Total sales to them',rs(sum(DB.sales.filter(s=>s.partyId===p.id),'price')),DB.sales.filter(s=>s.partyId===p.id).length+' invoices')}
+   ${stat('inbox','Total bought from them',rs(sum(DB.phones.filter(x=>x.partyId===p.id),'cost')),DB.phones.filter(x=>x.partyId===p.id).length+' phones')}
+   ${stat('receipt','Payments',DB.payments.filter(x=>x.partyId===p.id).length,'vouchers')}</div>
+  <div class="card"><h3>${I('book',17)} Ledger</h3>${tx.length?tbl(['Date','Ref','Description','#Debit (they owe)','#Credit (we owe)','#Balance',''],tx.map(t=>{run+=t.amount;return `<tr ${t.saleId?`class="click" onclick="saleDetail('${t.saleId}')"`:t.phoneId?`class="click" onclick="phoneDetail('${t.phoneId}')"`:''}><td>${fdate(t.date)}</td><td class="sub">${esc(t.ref)}</td><td class="wr">${esc(t.desc)}<div class="sub">${esc(t.note||'')}</div></td>
+    <td class="n">${t.amount>0?rs(t.amount):''}</td><td class="n">${t.amount<0?rs(-t.amount):''}</td><td class="n b">${run>0?'Dr ':run<0?'Cr ':''}${rs(Math.abs(run))}</td><td>${t.payId?`<div class="tact">${ib('print',`printVoucher('${t.payId}')`,'Print voucher')}${can('delete')?ib('trash',`delPay('${t.payId}')`,'Delete'):''}</div>`:''}</td></tr>`}).join('')):empty('book','No transactions yet')}</div>`;};
+
+/* ---- CASH BOOK ---- */
+V.cashbook=()=>{const bal=balances(),acc=state.cbAcc;
+  return ph('Cash Book','Every rupee in and out — cash, bank and mobile wallets',`<button class="btn gr" onclick="cashForm('in')">${I('in',16)} Cash In</button><button class="btn dg" onclick="cashForm('out')">${I('out',16)} Cash Out</button><button class="btn ol" onclick="cashForm('transfer')">${I('swap',16)} Transfer</button>`)+
+  `<div class="grid">${ACCOUNTS.map(a=>stat(a==='Cash'?'cash':a==='Bank'?'store':'phone',a+' balance',rs(bal[a]),'',bal[a]<0?'r':'')).join('')}</div>
+  <div class="bar"><div class="chips">${['all',...ACCOUNTS].map(a=>`<button class="chip ${acc===a?'on':''}" onclick="state.cbAcc='${a}';render()">${a==='all'?'All accounts':a}</button>`).join('')}</div></div>${rangeBar()}<div id="list"></div>`;};
+AFTER.cashbook=()=>{const[f,t]=rangeOf(),acc=state.cbAcc,ob=balances(f),open=acc==='all'?sum(ACCOUNTS,a=>ob[a]):ob[acc];
+  const L=cashMoves().filter(x=>x.date>=f&&x.date<=t&&(acc==='all'||x.acc===acc));let run=open;
+  $('#list').innerHTML=tbl(['Date','Ref','Description','Account','#Cash In','#Cash Out','#Balance'],
+    `<tr><td>${state.preset==='all'?'':fdate(f)}</td><td></td><td class="b">Opening balance</td><td></td><td></td><td></td><td class="n b">${rs(open)}</td></tr>`+
+    L.map(x=>{run+=x.in-x.out;return `<tr><td>${fdate(x.date)}</td><td class="sub">${esc(x.ref)}</td><td class="wr">${esc(x.desc)}</td><td>${esc(x.acc)}</td><td class="n g">${x.in?rs(x.in):''}</td><td class="n rd">${x.out?rs(x.out):''}</td><td class="n">${rs(run)}</td></tr>`}).join(''),
+    `<tr><td colspan="4">Closing balance · ${L.length} entries</td><td class="n g">${rs(sum(L,'in'))}</td><td class="n rd">${rs(sum(L,'out'))}</td><td class="n">${rs(run)}</td></tr>`)+
+    `<div class="acts" style="margin-top:10px"><button class="btn ol" onclick="printCashbook()">${I('print',16)} Print</button><button class="btn ol" onclick="csv('cashbook')">${I('down',16)} Export CSV</button></div>`;};
+
+/* ---- VOUCHERS ---- */
+function allVouchers(){const v=[];
+  DB.payments.forEach(x=>{const p=party(x.partyId);v.push({id:x.id,src:'pay',vno:x.vno,date:x.date,ts:x.ts,type:x.type==='received'?'Receipt':'Payment',who:p?p.name:'-',acc:x.method,amount:x.amount,note:x.note,dir:x.type==='received'?1:-1});});
+  DB.expenses.forEach(e=>v.push({id:e.id,src:'exp',vno:e.vno,date:e.date,ts:e.ts,type:'Expense',who:e.cat,acc:e.method,amount:e.amount,note:e.note,dir:-1}));
+  DB.cashEntries.forEach(c=>v.push({id:c.id,src:'cash',vno:c.vno,date:c.date,ts:c.ts,type:c.type==='transfer'?'Transfer':c.type==='in'?'Cash In':'Cash Out',who:c.type==='transfer'?`${c.from} → ${c.to}`:c.cat,acc:c.type==='transfer'?c.from:c.method,amount:c.amount,note:c.note,dir:c.type==='transfer'?0:c.type==='in'?1:-1}));
+  return v.sort(byDateDesc);}
+V.vouchers=()=>ph('Vouchers','Receipt, payment, expense and cash vouchers with numbers',`<button class="btn gr" onclick="voucherForm('received')">${I('in',16)} Receipt Voucher</button><button class="btn" onclick="voucherForm('given')">${I('out',16)} Payment Voucher</button><button class="btn ol" onclick="expenseForm()">${I('wallet',16)} Expense Voucher</button><button class="btn ol" onclick="cashForm('in')">${I('cash',16)} Cash Voucher</button>`)+
+  `<div class="bar"><div class="chips">${['all','Receipt','Payment','Expense','Cash In','Cash Out','Transfer'].map(k=>`<button class="chip ${state.vType===k?'on':''}" onclick="state.vType='${k}';render()">${k==='all'?'All':k}</button>`).join('')}</div></div>${rangeBar()}<div class="bar">${searchIn('vch','Search voucher no, party, note...','drawVch')}</div><div id="list"></div>`;
+AFTER.vouchers=()=>drawVch();
+function drawVch(){const[f,t]=rangeOf(),q=qv('vch').toLowerCase().trim();
+  const L=allVouchers().filter(v=>v.date>=f&&v.date<=t&&(state.vType==='all'||v.type===state.vType)&&(!q||[v.vno,v.who,v.note,v.type].join(' ').toLowerCase().includes(q)));
+  const tc={Receipt:'b-g',Payment:'b-b',Expense:'b-r','Cash In':'b-g','Cash Out':'b-o',Transfer:'b-x'};
+  $('#list').innerHTML=L.length?tbl(['Voucher','Date','Type','Party / Category','Account','#Amount','Note',''],L.map(v=>`<tr><td class="b">${esc(v.vno)}</td><td>${fdate(v.date)}</td><td><span class="badge ${tc[v.type]}">${v.type}</span></td><td>${esc(v.who)}</td><td>${esc(v.acc)}</td>
+    <td class="n b ${v.dir>0?'g':v.dir<0?'rd':''}">${rs(v.amount)}</td><td class="wr sub">${esc(v.note||'')}</td><td><div class="tact">${ib('print',`printVoucher('${v.id}')`,'Print')}${v.src==='exp'?ib('edit',`expenseForm('${v.id}')`,'Edit'):''}${ib('trash',v.src==='pay'?`delPay('${v.id}')`:v.src==='exp'?`delExp('${v.id}')`:`delCash('${v.id}')`,'Delete')}</div></td></tr>`).join('')):empty('receipt','No vouchers in this period');}
+
+/* ---- EXPENSES ---- */
+V.expenses=()=>{const[f,t]=rangeOf(),L=DB.expenses.filter(e=>e.date>=f&&e.date<=t).sort(byDateDesc);const cats={};L.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+num(e.amount));
+  return ph('Expenses','Rent, bills, salaries and daily shop expenses',`<button class="btn" onclick="expenseForm()">${I('plus',16)} Add Expense</button>`)+rangeBar()+
+  `<div class="grid">${stat('wallet','Total expenses',rs(sum(L,'amount')),L.length+' entries','r')}${Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,v])=>stat('tag',esc(c),rs(v),'')).join('')}</div>
+  ${L.length?tbl(['Voucher','Date','Category','Details','Account','#Amount',''],L.map(e=>`<tr class="click" onclick="expenseForm('${e.id}')"><td class="b">${esc(e.vno)}</td><td>${fdate(e.date)}</td><td>${esc(e.cat)}</td><td class="wr">${esc(e.note||'')}</td><td>${esc(e.method)}</td><td class="n rd">${rs(e.amount)}</td>
+    <td><div class="tact">${ib('print',`printVoucher('${e.id}')`,'Print')}${ib('trash',`delExp('${e.id}')`,'Delete')}</div></td></tr>`).join(''),`<tr><td colspan="5">Total</td><td class="n rd">${rs(sum(L,'amount'))}</td><td></td></tr>`):empty('wallet','No expenses in this period')}`;};
+
+/* ---- REPORTS ---- */
+const RTABS=[['pl','Profit & Loss'],['sales','Sales'],['purchases','Purchases'],['stock','Stock'],['parties','Party Balances'],['expenses','Expenses'],['acc','Accessories'],['repairs','Repairs']];
+V.reports=()=>ph('Reports','Business performance for any period',`<button class="btn ol" onclick="csv('report')">${I('down',16)} Export CSV</button><button class="btn" onclick="printReport()">${I('print',16)} Print</button>`)+
+  `<div class="tabs">${RTABS.map(([k,l])=>`<button class="tab ${state.repTab===k?'on':''}" onclick="state.repTab='${k}';render()">${l}</button>`).join('')}</div>${['stock','parties'].includes(state.repTab)?'':rangeBar()}<div id="rep">${reportHTML()}</div>`;
+let REP_ROWS=[];
+function reportHTML(){const[f,t]=rangeOf(),s=stats(f,t),k=state.repTab;REP_ROWS=[];
+  const T=(h,rows,foot)=>{REP_ROWS=[h.map(x=>x.replace(/^#/,''))].concat(rows.map(r=>r.map(c=>typeof c==='object'?c.v:c)));
+    return tbl(h,rows.map(r=>`<tr>${r.map((c,i)=>{const n=h[i].startsWith('#');const v=typeof c==='object'?c.h:(n?rs(c):esc(c));return `<td class="${n?'n':''}">${v}</td>`}).join('')}</tr>`).join(''),foot);};
+  if(k==='pl'){const rows=[['Phone sales ('+s.count+')',s.phoneRev,s.phoneCost,s.phoneProfit],['Accessory sales ('+s.accCount+' pcs)',s.accRev,s.accCost,s.accProfit],['Repairs ('+s.repCount+' jobs)',s.repRev,s.repCost,s.repProfit]];if(s.discount)rows.push(['Discounts given on invoices',-s.discount,0,-s.discount]);
+    const ec={};s.expL.forEach(e=>ec[e.cat]=(ec[e.cat]||0)+num(e.amount));
+    return `<div class="grid">${stat('cash','Revenue',rs(s.revenue),'')}${stat('trend','Gross profit',rs(s.gross),s.revenue?Math.round(s.gross/s.revenue*100)+'% margin':'',s.gross>=0?'g':'r')}${stat('wallet','Expenses',rs(s.exp),'','r')}${stat('chart','Net profit',rs(s.net),'',s.net>=0?'g':'r')}</div>
+    <div class="card"><h3>Income</h3>${T(['Source','#Revenue','#Cost','#Profit'],rows,`<tr><td>Gross profit</td><td class="n">${rs(s.revenue)}</td><td class="n">${rs(s.phoneCost+s.accCost+s.repCost)}</td><td class="n g">${rs(s.gross)}</td></tr>`)}</div>
+    <div class="card"><h3>Expenses</h3>${tbl(['Category','#Amount'],Object.entries(ec).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(c)}</td><td class="n rd">${rs(v)}</td></tr>`).join('')||'<tr><td colspan="2" class="mt">No expenses</td></tr>',`<tr><td>Net profit</td><td class="n ${s.net>=0?'g':'rd'}">${rs(s.net)}</td></tr>`)}</div>`;}
+  if(k==='sales'){const L=[...s.sales].sort(byDateDesc);const br={};s.ph.forEach(x=>{br[x.brand]=br[x.brand]||[0,0,0];br[x.brand][0]++;br[x.brand][1]+=num(x.price);br[x.brand][2]+=num(x.price)-num(x.cost);});
+    return `<div class="card"><h3>By brand</h3>${tbl(['Brand','#Qty','#Sales','#Profit'],Object.entries(br).sort((a,b)=>b[1][2]-a[1][2]).map(([b,v])=>`<tr><td>${esc(b)}</td><td class="n">${v[0]}</td><td class="n">${rs(v[1])}</td><td class="n g">${rs(v[2])}</td></tr>`).join('')||'<tr><td colspan="4" class="mt">No sales</td></tr>')}</div>
+    <div class="card"><h3>All sales</h3>${T(['Invoice','Date','Items','IMEI','Customer','#Cost','#Discount','#Total','#Profit'],L.map(x=>['INV-'+x.invoice,fdate(x.date),x.title,saleImeis(x).join(', '),x.customer||'Walk-in',x.cost,num(x.discount),x.price,x.price-x.cost]),`<tr><td colspan="5">${L.length} invoices</td><td class="n">${rs(sum(L,'cost'))}</td><td class="n">${rs(sum(L,'discount'))}</td><td class="n">${rs(sum(L,'price'))}</td><td class="n g">${rs(sum(L,x=>x.price-x.cost))}</td></tr>`)}</div>`;}
+  if(k==='purchases'){const L=[...s.pur].sort(byDateDesc);const sp={};L.forEach(p=>{sp[p.seller]=sp[p.seller]||[0,0];sp[p.seller][0]++;sp[p.seller][1]+=num(p.cost);});
+    return `<div class="card"><h3>By supplier</h3>${tbl(['Supplier','#Qty','#Amount'],Object.entries(sp).sort((a,b)=>b[1][1]-a[1][1]).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${v[0]}</td><td class="n">${rs(v[1])}</td></tr>`).join('')||'<tr><td colspan="3" class="mt">No purchases</td></tr>')}</div>
+    <div class="card"><h3>All purchases</h3>${T(['No.','Date','Phone','IMEI','Supplier','#Cost','#Paid','Status'],L.map(p=>['PUR-'+p.pno,fdate(p.date),p.brand+' '+p.model,p.imei1||'',p.seller,p.cost,p.paid,{h:statusB(p.status),v:p.status}]),`<tr><td colspan="5">${L.length} purchases</td><td class="n">${rs(sum(L,'cost'))}</td><td class="n">${rs(sum(L,'paid'))}</td><td></td></tr>`)}</div>`;}
+  if(k==='stock'){const L=DB.phones.filter(p=>p.status==='in_stock').sort((a,b)=>a.date>b.date?1:-1);
+    return `<div class="card"><h3>Current stock (oldest first)</h3>${T(['Phone','IMEI','Condition','Supplier','Bought','#Days','#Cost','#Target'],L.map(p=>[p.brand+' '+p.model+' '+(p.storage||''),p.imei1||'',p.condition,p.seller,fdate(p.date),{h:daysSince(p.date),v:daysSince(p.date)},p.cost,p.expected||0]),`<tr><td colspan="6">${L.length} phones</td><td class="n">${rs(sum(L,'cost'))}</td><td class="n">${rs(sum(L,p=>p.expected||0))}</td></tr>`)}</div>
+    <div class="card"><h3>Accessories stock</h3>${tbl(['Item','#Qty','#Cost','#Value'],DB.accessories.map(a=>`<tr><td>${esc(a.name)}</td><td class="n">${a.qty}</td><td class="n">${rs(a.cost)}</td><td class="n">${rs(a.qty*a.cost)}</td></tr>`).join('')||'<tr><td colspan="4" class="mt">None</td></tr>',`<tr><td>Total</td><td class="n">${sum(DB.accessories,'qty')}</td><td></td><td class="n">${rs(sum(DB.accessories,a=>a.qty*a.cost))}</td></tr>`)}</div>`;}
+  if(k==='parties'){const L=DB.parties.map(p=>({...p,bal:partyBal(p.id)})).filter(p=>p.bal).sort((a,b)=>b.bal-a.bal);
+    return `<div class="card"><h3>Outstanding balances</h3>${T(['Name','Phone','Type','#Receivable','#Payable'],L.map(p=>[p.name,p.phone||'',typeLbl(p.type),p.bal>0?p.bal:0,p.bal<0?-p.bal:0]),`<tr><td colspan="3">Total</td><td class="n or">${rs(sum(L.filter(p=>p.bal>0),'bal'))}</td><td class="n rd">${rs(-sum(L.filter(p=>p.bal<0),'bal'))}</td></tr>`)}</div>`;}
+  if(k==='expenses'){const L=[...s.expL].sort(byDateDesc);return `<div class="card"><h3>Expenses</h3>${T(['Voucher','Date','Category','Details','Account','#Amount'],L.map(e=>[e.vno,fdate(e.date),e.cat,e.note||'',e.method,e.amount]),`<tr><td colspan="5">Total</td><td class="n rd">${rs(s.exp)}</td></tr>`)}</div>`;}
+  if(k==='acc'){const it={};s.acc.forEach(x=>{it[x.name]=it[x.name]||[0,0,0];it[x.name][0]+=x.qty;it[x.name][1]+=x.price*x.qty;it[x.name][2]+=(x.price-x.cost)*x.qty;});
+    return `<div class="card"><h3>Accessory sales by item</h3>${T(['Item','#Qty','#Sales','#Profit'],Object.entries(it).sort((a,b)=>b[1][2]-a[1][2]).map(([n,v])=>[n,{h:v[0],v:v[0]},v[1],v[2]]),`<tr><td>Total</td><td class="n">${s.accCount}</td><td class="n">${rs(s.accRev)}</td><td class="n g">${rs(s.accProfit)}</td></tr>`)}</div>`;}
+  if(k==='repairs'){const L=DB.repairs.filter(r=>r.date>=f&&r.date<=t).sort(byDateDesc);
+    return `<div class="card"><h3>Repair jobs</h3>${T(['Job','Date','Customer','Device','Technician','Status','#Charges','#Parts','#Profit'],L.map(r=>['JOB-'+r.job,fdate(r.date),r.customer,r.device,r.tech||'',{h:repB(r.status),v:r.status},r.charges,repParts(r),r.status==='cancelled'?0:r.charges-repParts(r)]),`<tr><td colspan="6">${L.length} jobs</td><td class="n">${rs(sum(L,'charges'))}</td><td class="n">${rs(sum(L,repParts))}</td><td class="n g">${rs(sum(L.filter(r=>r.status!=='cancelled'),r=>r.charges-repParts(r)))}</td></tr>`)}</div>`;}
+  return '';}
+
+/* ---- SETTINGS ---- */
+V.settings=()=>{const s=DB.settings;return ph('Settings','Shop details, accounts, security and data')+`<div class="g2"><div>
+  <form class="card" onsubmit="saveSettings(event)"><h3>${I('store',17)} Shop details</h3>
+  ${inp('shopName','Shop name',s.shopName,'text','required')}<div class="fr">${inp('owner','Owner name',s.owner)}${inp('phone','Phone / WhatsApp',s.phone,'tel')}</div>
+  ${inp('address','Address',s.address)}${area('terms','Terms printed on receipt',s.terms)}
+  <div class="fr3">${inp('warrantyDays','Default warranty (days)',s.warrantyDays,'number')}${inp('agingDays','Old stock after (days)',s.agingDays,'number')}${inp('lowStock','Low accessory stock at',s.lowStock,'number')}</div>
+  <div class="sec">Opening balances</div><div class="fr">${ACCOUNTS.map(a=>inp('op_'+a,a,s.opening[a],'number')).join('')}</div>
+  <button class="btn full">${I('check',16)} Save settings</button></form>
+  <div class="card"><h3>${I('users',17)} Users &amp; login</h3>
+  ${DB.users.length?tbl(['Name','Role','Status',''],DB.users.map(u=>`<tr><td class="b">${esc(u.name)}</td><td>${u.role==='owner'?'<span class="badge b-b">Owner</span>':'<span class="badge b-x">Salesman</span>'}</td><td>${u.active===false?'<span class="badge b-r">Disabled</span>':'<span class="badge b-g">Active</span>'}</td>
+    <td><div class="tact"><button class="btn sm ol" onclick="userForm('${u.id}')">${I('edit',13)} Edit / PIN</button></div></td></tr>`).join('')):'<p class="mt" style="margin-bottom:10px">No login yet — anyone who opens the app can do everything, including deleting records. Set an owner PIN to protect it.</p>'}
+  <div class="acts" style="margin-top:10px">${DB.users.some(u=>u.role==='owner')?`<button class="btn" onclick="userForm(null,'salesman')">${I('plus',16)} Add salesman</button><button class="btn ol" onclick="newRecovery()">${I('shield',16)} New recovery code</button>`:`<button class="btn" onclick="userForm(null,'owner')">${I('lock',16)} Set owner PIN</button>`}</div>
+  <p class="sub" style="margin-top:10px;line-height:1.5">Salesman can: sell, buy phones, repairs, accessories and receive payments. Salesman cannot: delete or cancel anything, edit sales or purchases, change prices in bulk, see profit/cost, cash book, reports or settings. Every change is written to the Activity Log with the user's name.</p></div>
+  </div><div>
+  <div class="card"><h3>${I('db',17)} Backup &amp; restore</h3>
+  ${STORE.mode==='file'?`<p class="mt" style="margin-bottom:10px;line-height:1.5"><b class="g">Automatic backup is ON.</b> Every change is saved to disk, and a dated backup copy is kept for the last 60 days in:<br><code>${esc(STORE.info.backupDir||'Documents\\MobileShop Backups')}</code></p>
+  <form onsubmit="saveBkDir(event)"><div class="f"><label>Extra backup folder (USB drive, Google Drive / OneDrive folder, or D: drive) — protects you if this laptop is lost or damaged</label><input name="dir" value="${esc(s.backupDir||'')}" placeholder="e.g. E:\\ShopBackup  or  C:\\Users\\Name\\Google Drive\\ShopBackup"></div>
+  <div class="acts"><button class="btn sm">${I('check',14)} Save folder</button><button type="button" class="btn sm ol" onclick="backupNow()">${I('db',14)} Back up now</button><button type="button" class="btn sm ol" onclick="autoBackups()">${I('clock',14)} Restore from automatic backup</button></div></form>
+  ${STORE.bkErr?`<div class="banner w" style="margin-top:10px">${I('alert',16)} Last copy to extra folder failed: ${esc(STORE.bkErr)}</div>`:''}<div class="sec"></div>`:''}
+  <p class="mt" style="margin-bottom:12px;line-height:1.5">${STORE.mode==='file'?'You can also download a backup file and keep it on WhatsApp / USB.':'All data is stored in this browser. Download a backup every week and keep it on a USB, WhatsApp or Google Drive.'} Last download: <b>${s.lastBackup?fdate(s.lastBackup):'never'}</b></p>
+  <div class="acts"><button class="btn" onclick="backup()">${I('down',16)} Download backup</button><label class="btn ol">${I('up',16)} Restore backup file<input type="file" accept=".json" class="hidden" onchange="restore(this)"></label></div></div>
+  <div class="card"><h3>${I('shield',17)} Licence</h3>${licCard()}</div>
+  <div class="card"><h3>${I('alert',17)} Danger zone</h3><p class="mt" style="margin-bottom:12px">Records: ${DB.phones.length} phones · ${DB.sales.length} sales · ${DB.parties.length} parties · ${DB.expenses.length} expenses · ${DB.repairs.length} repairs</p>
+  <button class="btn dg" onclick="resetAll()">${I('trash',16)} Delete all data</button></div></div></div>`;};
+function saveSettings(e){e.preventDefault();if(!need('settings'))return;const d=Object.fromEntries(new FormData(e.target));
+  const s=DB.settings;Object.assign(s,{shopName:d.shopName,owner:d.owner,phone:d.phone,address:d.address,terms:d.terms,warrantyDays:num(d.warrantyDays),agingDays:num(d.agingDays)||30,lowStock:num(d.lowStock)});
+  ACCOUNTS.forEach(a=>s.opening[a]=num(d['op_'+a]));logA('Settings changed','Shop details / opening balances');save();render();toast('Settings saved');}
+function saveBkDir(e){e.preventDefault();if(!need('settings'))return;const dir=new FormData(e.target).get('dir').trim();DB.settings.backupDir=dir;logA('Backup folder changed',dir||'(none)');save();
+  setTimeout(async()=>{await STORE.busy;await backupNow(true);},300);}
+async function backupNow(quiet){if(STORE.mode!=='file')return backup();try{await STORE.busy;const r=await apiGet('/backupnow',`&bk=${encodeURIComponent(DB.settings.backupDir||'')}`);STORE.bkErr=r.bkErr||'';
+  if(r.bkErr)toast('Extra folder failed: '+r.bkErr,1);else toast(DB.settings.backupDir?'Backup saved on laptop and in your extra folder':'Backup saved');render();}catch(e){toast('Backup failed: '+e.message,1);}}
+async function autoBackups(){if(!need('settings'))return;let L=[];try{L=(await apiGet('/backups')).files||[];}catch(e){toast('Could not read backups',1);return;}
+  openModal('Restore from automatic backup',L.length?`<p class="mt" style="margin-bottom:10px">Pick the day you want to go back to. Your current data will be replaced (a copy of it is kept as a backup first).</p>`+tbl(['Backup','Saved at','#Size',''],L.map(f=>`<tr><td class="b">${esc(f.name)}</td><td>${esc(f.time)}</td><td class="n">${Math.round(f.size/1024)} KB</td><td><button class="btn sm" onclick="restoreAuto('${esc(f.name)}')">Restore</button></td></tr>`).join('')):empty('db','No automatic backups yet'));}
+async function restoreAuto(name){try{const d=(await apiGet('/backup',`&name=${encodeURIComponent(name)}`)).data;if(!d||!d.phones)throw new Error('bad file');
+  ask(`Restore <b>${esc(name)}</b>? It has <b>${d.phones.length}</b> phones and <b>${d.sales.length}</b> sales. Current data will be replaced.`,async()=>{await apiGet('/backupnow','&tag=before-restore');DB=migrate(d);logA('Data restored','From automatic backup '+name);save();closeModal();render();toast('Backup restored');},{danger:1,ok:'Restore'});}
+  catch(e){toast('Could not read that backup',1);}}
+
+/* ============ PURCHASE ============ */
+const phTitle=p=>`${p.brand} ${p.model}${p.storage?' '+p.storage:''}`;
+const saleTitle=items=>{const t=items.find(i=>i.kind==='phone')||items[0];if(!t)return '';const n=items.length-1;return (t.kind==='acc'?t.name+(t.qty>1?' x'+t.qty:''):t.title)+(n>0?` + ${n} more`:'');};
+function showErr(html,title){ask(html,()=>{},{title:title||'Please check',ok:'OK',noCancel:1});}
+let errBeepCtx=null;
+function beep(){try{errBeepCtx=errBeepCtx||new AudioContext();const o=errBeepCtx.createOscillator(),g=errBeepCtx.createGain();o.frequency.value=260;g.gain.value=.15;o.connect(g);g.connect(errBeepCtx.destination);o.start();o.stop(errBeepCtx.currentTime+.25);}catch(e){}}
+/* live feedback under an IMEI box while typing / scanning */
+function imeiHint(el){let h=el.parentNode.querySelector('.hint');if(!h){h=document.createElement('div');h.className='hint';el.parentNode.appendChild(h);}
+  const v=normImei(el.value);if(!v){h.textContent='';h.className='hint';return;}
+  const f=el.form,id=f&&f.dataset.edit||null,c=imeiCheck(el.value,'IMEI',id);
+  h.className='hint '+(c.err?'bad':c.warn?'warn':'ok');h.innerHTML=c.err?c.err.replace(/^IMEI: /,''):c.warn?'Check: '+c.warn.replace(/^IMEI: /,''):`${v.length} digits ✓`;}
+const phoneBlock=(i,p,multi)=>`<div class="box pblk" data-i="${i}">
+ ${multi?`<div class="pbh"><b>Phone ${i+1}</b>${i?`<button type="button" class="ibtn" title="Remove this phone" onclick="pDel(${i})">${I('x',15)}</button>`:''}</div>`:''}
+ <div class="fr"><div class="f"><label>Brand *</label><input name="brand_${i}" list="brL" value="${esc(p.brand||'')}" required></div>${inp('model_'+i,'Model *',p.model,'text','required placeholder="e.g. Galaxy A54"')}</div>
+ <div class="fr3">${inp('storage_'+i,'Storage',p.storage,'text','placeholder="128GB"')}${inp('ram_'+i,'RAM',p.ram,'text','placeholder="8GB"')}${inp('color_'+i,'Colour',p.color)}</div>
+ <div class="fr">${inp('imei1_'+i,'IMEI 1 (scan)',p.imei1,'text','inputmode="numeric" autocomplete="off" maxlength="24" oninput="imeiHint(this)"')}${inp('imei2_'+i,'IMEI 2 (scan)',p.imei2,'text','inputmode="numeric" autocomplete="off" maxlength="24" oninput="imeiHint(this)"')}</div>
+ <div class="fr3">${sel('condition_'+i,'Condition',CONDS,p.condition)}${sel('pta_'+i,'PTA status',PTAS,p.pta)}${inp('battery_'+i,'Battery health %',p.battery,'number')}</div>
+ <div class="checks">${['box','charger','bill','cwar'].map((k,j)=>`<label><input type="checkbox" name="${k}_${i}" ${p[k]?'checked':''}> ${['Box','Charger','Bill / receipt','Company warranty'][j]}</label>`).join('')}</div>
+ <div class="fr">${inp('cost_'+i,'Purchase price *',p.cost,'number','required oninput="pLive()"')}${inp('expected_'+i,'Target sale price',p.expected,'number','oninput="pLive()"')}</div></div>`;
+let PB=0;
+const PFIELDS=['brand','model','storage','ram','color','imei1','imei2','condition','pta','battery','cost','expected'];
+function purchaseForm(id){if(id?!need('editPurchase'):!need('buy'))return;
+  const p=id?DB.phones.find(x=>x.id===id):{date:today(),condition:'Used',pta:'PTA Approved',source:'dealer',method:'Cash'};if(!p)return;PB=1;
+  openModal(id?`Edit purchase PUR-${p.pno}`:'New Purchase',`<form ${id?`data-edit="${id}"`:''}>
+  <div class="sec">Phone details</div><div id="pBlocks">${phoneBlock(0,p,!id)}</div>
+  ${id?'':`<button type="button" class="btn sm gh" onclick="pAdd()" style="margin-bottom:6px">${I('plus',14)} Add another phone to this bill</button><p class="sub">Buying several phones from the same supplier? Add them all here — one bill, one payment. Brand, model and price are copied from the previous phone.</p>`}
+  <div class="sec">Bought from</div>
+  <div class="fr">${sel('source','Source',[['dealer','Supplier / dealer / market'],['customer','Customer (used phone)']],p.source)}${inp('ref','Supplier bill / ref no.',p.ref)}</div>
+  <div class="fr"><div class="f"><label>Name *</label><input name="seller" list="ptL" value="${esc(p.seller||'')}" required></div>${inp('sellerPhone','Phone',p.sellerPhone,'tel')}</div>
+  ${inp('sellerCnic','CNIC (recommended for used phones)',p.sellerCnic,'text','placeholder="35202-1234567-1"')}
+  <div class="sec">Payment</div>
+  <div class="fr3"><div class="f"><label>Total price</label><input id="pTot" disabled tabindex="-1"></div>${inp('paid','Paid now',id?p.paid:'','number','placeholder="Full amount" oninput="pLive()"')}${accSel('method','Paid from',p.method)}</div>
+  <div class="fr">${inp('date','Date',p.date,'date','required')}<div></div></div>
+  <div class="live" id="pLive"></div>${area('notes','Notes (scratches, faults, etc.)',p.notes)}
+  <p class="sub" style="margin-bottom:8px">Tip: a barcode scanner can be used in the IMEI boxes — after each scan the cursor moves to the next box. Press Ctrl+Enter to save.</p>
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Save purchase</button></div></form>
+  ${dl('brL',[...BRANDS,...DB.phones.map(x=>x.brand)])}${dl('ptL',DB.parties.map(x=>x.name))}`,(d,f)=>purchaseSave(d,f,id),true);
+  pLive();}
+function pAdd(){const f=$('#mBody form'),bl=[...f.querySelectorAll('.pblk')],last=bl[bl.length-1].dataset.i,c={};
+  PFIELDS.forEach(k=>c[k]=['imei1','imei2','battery','color'].includes(k)?'':f[k+'_'+last].value);['box','charger','bill','cwar'].forEach(k=>c[k]=f[k+'_'+last].checked);
+  if(bl.length===1&&!bl[0].querySelector('.pbh'))bl[0].insertAdjacentHTML('afterbegin',`<div class="pbh"><b>Phone 1</b></div>`);
+  $('#pBlocks').insertAdjacentHTML('beforeend',phoneBlock(PB,c,true));const n=PB++;pLive();setTimeout(()=>f['imei1_'+n].focus(),30);}
+function pDel(i){const b=$(`.pblk[data-i="${i}"]`);if(b)b.remove();pLive();}
+function pLive(){const f=$('#mBody form');if(!f||!$('#pLive'))return;const bl=[...f.querySelectorAll('.pblk')].map(b=>b.dataset.i);
+  const c=sum(bl,i=>num(f['cost_'+i].value)),pd=f.paid.value===''?c:num(f.paid.value),ex=bl.filter(i=>num(f['expected_'+i].value)),e=sum(ex,i=>num(f['expected_'+i].value)-num(f['cost_'+i].value));
+  $('#pTot').value=rs(c)+(bl.length>1?` · ${bl.length} phones`:'');
+  $('#pLive').innerHTML=`<div><span>Total price</span><b>${rs(c)}</b></div><div><span>Paid now</span><b>${rs(pd)}</b></div><div><span>Payable to seller</span><b class="${c-pd>0?'rd':'g'}">${rs(c-pd)}</b></div>${ex.length?`<div><span>Expected profit</span><b class="${e>=0?'g':'rd'}">${rs(e)}</b></div>`:''}`;}
+function purchaseSave(d,f,id){
+  const idx=[...f.querySelectorAll('.pblk')].map(b=>b.dataset.i);
+  const items=idx.map(i=>{const o={};PFIELDS.forEach(k=>o[k]=String(d[k+'_'+i]??'').trim());['box','charger','bill','cwar'].forEach(k=>o[k]=!!d[k+'_'+i]);o.cost=num(o.cost);o.expected=num(o.expected);return o;});
+  const total=sum(items,'cost'),paid=d.paid===''?total:num(d.paid);
+  if(paid<0||paid>total){toast('Paid amount cannot be more than the total price',1);return false;}
+  const seen=new Set(),errs=[],warns=[];
+  items.forEach((o,n)=>{const lab=items.length>1?`Phone ${n+1} — `:'';
+    ['imei1','imei2'].forEach((k,j)=>{const c=imeiCheck(o[k],lab+'IMEI '+(j+1),id,seen);o[k]=c.v;if(c.err)errs.push(c.err);else if(c.v){seen.add(c.v);if(c.warn)warns.push(c.warn);}});});
+  if(errs.length){beep();showErr(errs.map(e=>'• '+e).join('<br><br>'),'IMEI problem — not saved');return false;}
+  if(warns.length&&!needOk(f,'Imei',warns.map(w=>'• '+w).join('<br><br>')+'<br><br>Save anyway?'))return false;
+  const zero=items.filter(o=>o.cost<=0);
+  if(zero.length&&!needOk(f,'Zero',`Purchase price is <b>Rs 0</b> for ${items.length>1?zero.length+' of the phones':'this phone'}. Is that correct (gift / warranty replacement)?`,'Yes, Rs 0 is correct'))return false;
+  const noIm=items.filter(o=>!o.imei1&&!o.imei2);
+  if(noIm.length&&!needOk(f,'NoImei',`${noIm.length>1?noIm.length+' phones have':'This phone has'} no IMEI. Without an IMEI it cannot be scanned at sale time or traced if stolen. Save anyway?`))return false;
+  if(!phoneClash(f,d.seller,d.sellerPhone))return false;
+  const pt=partyByName(d.seller,d.sellerPhone,d.source==='dealer'?'dealer':'customer');if(d.sellerCnic&&!pt.cnic)pt.cnic=d.sellerCnic;
+  const common={source:d.source,ref:d.ref,seller:pt.name,sellerPhone:d.sellerPhone,sellerCnic:d.sellerCnic,partyId:pt.id,method:d.method,date:d.date,notes:d.notes};
+  if(id){const p=DB.phones.find(x=>x.id===id),before=`${phTitle(p)} IMEI ${p.imei1||'-'} cost ${rs(p.cost)} paid ${rs(p.paid)}`;
+    Object.assign(p,common,items[0],{paid});
+    const s=saleOfPhone(id);if(s){const it=s.items.find(i=>i.phoneId===id);Object.assign(it,{cost:num(p.cost),title:phTitle(p),brand:p.brand,imei:p.imei1,imei2:p.imei2});s.cost=sum(s.items,i=>num(i.cost)*(i.qty||1));s.title=saleTitle(s.items);}
+    logA('Purchase edited',`PUR-${p.pno}: ${before} → ${phTitle(p)} IMEI ${p.imei1||'-'} cost ${rs(p.cost)} paid ${rs(p.paid)}`);}
+  else{let left=paid;const bill=items.length>1?'PB-'+(++DB.seq.pb):'';
+    const made=items.map((o,n)=>{const pd=n===items.length-1?left:Math.min(left,o.cost);left-=pd;const ph={id:uid(),ts:nowTs(),pno:++DB.seq.pur,status:'in_stock',...common,...o,paid:pd};if(bill)ph.bill=bill;DB.phones.push(ph);return ph;});
+    logA('Purchase',`${bill?bill+' ':''}${made.map(x=>'PUR-'+x.pno).join(', ')} from ${pt.name}: ${made.map(x=>`${phTitle(x)} ${x.imei1||''} ${rs(x.cost)}`).join('; ')} — total ${rs(total)}, paid ${rs(paid)}`);}
+  save();render();toast(id?'Purchase updated':items.length>1?`${items.length} phones added to stock`:'Phone added to stock');}
+
+function phoneDetail(id){const p=DB.phones.find(x=>x.id===id);if(!p)return;const s=saleOfPhone(id),it=s&&s.items.find(i=>i.phoneId===id),cp=CP();
+  openModal(`${p.brand} ${p.model} — PUR-${p.pno}`,`<div class="acts" style="margin-bottom:14px">${statusB(p.status)}${p.status==='in_stock'?`<span class="mt">${daysSince(p.date)} days in stock</span>`:''}${p.bill?`<span class="badge b-x">Bill ${esc(p.bill)}</span>`:''}</div>
+  <div class="kv">
+  <b>Storage / RAM</b><span>${esc(p.storage||'-')} / ${esc(p.ram||'-')}</span><b>Colour</b><span>${esc(p.color||'-')}</span>
+  <b>IMEI 1</b><span>${esc(p.imei1||'-')}</span><b>IMEI 2</b><span>${esc(p.imei2||'-')}</span>
+  <b>Condition</b><span>${esc(p.condition)} · ${esc(p.pta)}</span>${p.battery?`<b>Battery health</b><span>${esc(p.battery)}%</span>`:''}
+  <b>Accessories</b><span>${[p.box&&'Box',p.charger&&'Charger',p.bill===true&&'Bill',p.cwar&&'Company warranty'].filter(Boolean).join(', ')||'None'}</span>
+  <b>Bought from</b><span>${esc(p.seller)}${p.sellerPhone?' · '+esc(p.sellerPhone):''}${p.ref?' · Ref '+esc(p.ref):''}</span>${p.sellerCnic?`<b>Seller CNIC</b><span>${esc(p.sellerCnic)}</span>`:''}
+  ${cp?`<b>Purchase</b><span><b>${rs(p.cost)}</b> on ${fdate(p.date)}</span><b>Paid</b><span>${rs(p.paid)} from ${esc(p.method)} ${p.cost-p.paid>0?`<span class="rd">(payable ${rs(p.cost-p.paid)})</span>`:''}</span>`:`<b>Bought on</b><span>${fdate(p.date)}</span>`}
+  ${p.expected?`<b>Target price</b><span>${rs(p.expected)}</span>`:''}
+  ${s&&it?`<b>Sold</b><span><b>${rs(it.price)}</b> to ${esc(s.customer||'Walk-in')} on ${fdate(s.date)} (INV-${s.invoice})</span>${cp?`<b>Profit</b><span class="${it.price-it.cost>=0?'g':'rd'} b">${rs(it.price-it.cost)}</span>`:''}`:''}
+  ${p.notes?`<b>Notes</b><span>${esc(p.notes)}</span>`:''}</div>
+  <div class="acts" style="margin-top:18px">${p.status==='in_stock'&&can('sell')?`<button class="btn gr" onclick="saleForm('${id}')">${I('cart',16)} Sell</button>`:''}${p.status==='in_stock'&&can('editPurchase')?`<button class="btn ol" onclick="returnPhone('${id}')">${I('undo',16)} Return to supplier</button>`:''}
+  ${s?`<button class="btn" onclick="saleDetail('${s.id}')">${I('receipt',16)} View invoice</button>`:''}
+  ${p.status==='returned'&&can('editPurchase')?`<button class="btn ol" onclick="undoReturn('${id}')">${I('undo',16)} Move back to stock</button>`:''}
+  ${can('editPurchase')?`<button class="btn ol" onclick="purchaseForm('${id}')">${I('edit',16)} Edit</button>`:''}${p.partyId&&can('owner')?`<button class="btn ol" onclick="closeModal();go('party',{partyId:'${p.partyId}'})">${I('book',16)} Seller ledger</button>`:''}
+  ${can('delete')?`<button class="btn dg" onclick="delPhone('${id}')">${I('trash',16)} Delete</button>`:''}</div>`);}
+function returnPhone(id){if(!need('editPurchase'))return;const p=DB.phones.find(x=>x.id===id);ask(`Return <b>${esc(p.brand)} ${esc(p.model)}</b> to ${esc(p.seller)}? The ${rs(p.paid)} you paid becomes receivable in their ledger.`,()=>{p.status='returned';logA('Returned to supplier',`PUR-${p.pno} ${phTitle(p)} ${p.imei1||''} to ${p.seller}`);save();closeModal();render();toast('Marked as returned');});}
+function undoReturn(id){if(!need('editPurchase'))return;const p=DB.phones.find(x=>x.id===id);
+  const c=imeiOf(p).map(v=>DB.phones.find(x=>x.id!==id&&x.status==='in_stock'&&imeiOf(x).includes(v))).find(Boolean);if(c){showErr(`Cannot move back: IMEI is already in stock as ${esc(phTitle(c))} (PUR-${c.pno}).`);return;}
+  p.status='in_stock';logA('Return undone',`PUR-${p.pno} ${phTitle(p)} back in stock`);save();closeModal();render();toast('Moved back to stock');}
+function delPhone(id){if(!need('delete'))return;const p=DB.phones.find(x=>x.id===id),s=saleOfPhone(id);
+  if(s){showErr(`This phone is on invoice <b>INV-${s.invoice}</b>. Cancel or edit that sale first, then delete the phone.`);return;}
+  if(DB.sales.some(x=>x.tradeInId===id)){showErr('This phone came in as a trade-in on a sale. Cancel that sale instead.');return;}
+  ask(`Delete <b>${esc(phTitle(p))}</b> (PUR-${p.pno}) permanently?`,()=>{DB.phones=DB.phones.filter(x=>x.id!==id);logA('Phone deleted',`PUR-${p.pno} ${phTitle(p)} IMEI ${p.imei1||'-'} cost ${rs(p.cost)} from ${p.seller}`);save();closeModal();render();toast('Deleted');},{danger:1,ok:'Delete'});}
+
+/* ============ SALE (one bill: many phones + accessories, discount, trade-in) ============ */
+let CART=null;
+const cartPhoneIds=()=>CART.items.filter(i=>i.kind==='phone').map(i=>i.phoneId);
+const oldSale=()=>CART&&CART.editId?DB.sales.find(x=>x.id===CART.editId):null;
+const phoneAvail=p=>p.status==='in_stock'||!!(oldSale()&&oldSale().items.some(i=>i.phoneId===p.id));
+const accAvail=a=>num(a.qty)+sum((oldSale()?oldSale().items:[]).filter(i=>i.accId===a.id),'qty');
+function cartAddPhone(p,quiet){if(cartPhoneIds().includes(p.id)){scanErr('This phone is already in the bill');return;}
+  CART.items.push({kind:'phone',phoneId:p.id,title:phTitle(p),brand:p.brand,imei:p.imei1,imei2:p.imei2,cost:num(p.cost),price:num(p.expected)||''});
+  if(!quiet){drawCart();scanOk(`Added: ${phTitle(p)}${p.expected?' — price filled from target':''}`);}}
+function cartAddAcc(a){const ex=CART.items.find(i=>i.kind==='acc'&&i.accId===a.id),inBill=ex?num(ex.qty):0;
+  if(inBill+1>accAvail(a)){scanErr(`Only ${accAvail(a)} × ${a.name} in stock`);return;}
+  if(ex)ex.qty=inBill+1;else CART.items.push({kind:'acc',accId:a.id,name:a.name,qty:1,price:num(a.price),cost:num(a.cost)});drawCart();scanOk(`Added: ${a.name}`);}
+function scanErr(m){beep();const h=$('#sfMsg');if(h){h.className='hint bad';h.textContent=m;}toast(m,1);}
+function scanOk(m){const h=$('#sfMsg');if(h){h.className='hint ok';h.textContent=m;}}
+function sfMatches(raw){const q=raw.toLowerCase().trim(),qi=normImei(q);if(q.length<2)return[];const cart=cartPhoneIds(),cp=CP();
+  const ph=DB.phones.filter(p=>phoneAvail(p)&&!cart.includes(p.id)&&([p.brand,p.model,p.storage,p.color,'pur-'+p.pno].join(' ').toLowerCase().includes(q)||(qi.length>=3&&/^\d+$/.test(qi)&&imeiOf(p).some(x=>x.includes(qi))))).slice(0,8)
+    .map(p=>({html:`${I('phone',15)}<div><b>${esc(phTitle(p))}</b><div class="sub">IMEI ${esc(p.imei1||'-')} · ${esc(p.condition)}${p.expected?' · target '+rs(p.expected):''}${cp?' · cost '+rs(p.cost):''}</div></div>`,add:()=>cartAddPhone(p)}));
+  const ac=DB.accessories.filter(a=>accAvail(a)>0&&a.name.toLowerCase().includes(q)).slice(0,6)
+    .map(a=>({html:`${I('head',15)}<div><b>${esc(a.name)}</b><div class="sub">${accAvail(a)} in stock · ${rs(a.price)}</div></div>`,add:()=>cartAddAcc(a)}));
+  return[...ph,...ac];}
+let SFM=[];
+function sfSearch(){const el=$('#sfQ'),box=$('#sfRes');if(!el||!box)return;const q=el.value.trim();SFM=/^\d{15}$/.test(normImei(q))?[]:sfMatches(q);
+  box.innerHTML=SFM.map((m,n)=>`<div class="it" onclick="sfPick(${n})">${m.html}</div>`).join('')||(q.length>=2&&!/^\d+$/.test(normImei(q))?'<div class="mt" style="padding:8px">Nothing in stock matches</div>':'');
+  box.classList.toggle('hidden',!box.innerHTML);}
+function sfPick(n){const m=SFM[n];if(m){m.add();$('#sfQ').value='';sfSearch();$('#sfQ').focus();}}
+/* Enter in scan box (barcode scanner): exact IMEI only — if not in stock, NOTHING is added */
+function sfEnter(el){const raw=el.value.trim();if(!raw){el.form.customer.focus();return;}const v=normImei(raw);
+  if(/^\d{8,}$/.test(v)){const hits=DB.phones.filter(p=>imeiOf(p).includes(v));
+    const av=hits.find(p=>phoneAvail(p)&&!cartPhoneIds().includes(p.id));
+    if(av){cartAddPhone(av);el.value='';sfSearch();return;}
+    if(hits.some(p=>cartPhoneIds().includes(p.id))){scanErr('This phone is already in the bill');el.select();return;}
+    const sold=hits.find(p=>p.status==='sold');if(sold){const s=saleOfPhone(sold.id);scanErr(`IMEI ${v} is already SOLD${s?` — INV-${s.invoice}, ${fdate(s.date)}, ${s.customer||'Walk-in'}`:''}. Nothing added.`);el.select();return;}
+    if(hits.some(p=>p.status==='returned')){scanErr(`IMEI ${v} was returned to the supplier — not in stock. Nothing added.`);el.select();return;}
+    if(v.length>=15||!SFM.length){scanErr(`No phone with IMEI ${v} in stock. Nothing added.`);el.select();return;}}
+  if(SFM.length===1){sfPick(0);return;}
+  if(!SFM.length){scanErr(`Nothing in stock matches “${raw}”. Nothing added.`);el.select();return;}
+  scanErr('Several matches — click the right one in the list');}
+function drawCart(){const el=$('#cart');if(!el||!CART)return;const cp=CP();
+  el.innerHTML=CART.items.length?`<div class="tw cartt"><table><thead><tr><th>Item</th><th>IMEI</th>${cp?'<th class="n">Cost</th>':''}<th class="n">Qty</th><th class="n">Sale price *</th><th class="n">Total</th><th></th></tr></thead><tbody>${CART.items.map((i,n)=>`<tr>
+    <td class="b">${esc(i.kind==='phone'?i.title:i.name)}${i.kind==='acc'?' <span class="badge b-x">Accessory</span>':''}</td><td class="sub">${esc(i.imei||'')}</td>${cp?`<td class="n">${rs(i.cost)}</td>`:''}
+    <td class="n">${i.kind==='acc'?`<input class="qin" type="number" min="1" step="1" value="${i.qty}" oninput="cartSet(${n},'qty',this.value)">`:'1'}</td>
+    <td class="n"><input class="pin2" type="number" min="0" step="any" inputmode="decimal" value="${i.price}" placeholder="Price" data-ci="${n}" oninput="cartSet(${n},'price',this.value)"></td>
+    <td class="n" id="ct${n}">${rs(num(i.price)*(i.qty||1))}</td><td><button type="button" class="ibtn" title="Remove from bill" onclick="cartDel(${n})">${I('x',15)}</button></td></tr>`).join('')}</tbody></table></div>`
+   :`<div class="empty" style="padding:14px">${I('cart',28)}<div>No items yet. Scan an IMEI, or search a model / accessory above.</div></div>`;sLive();}
+function cartSet(n,k,v){const i=CART.items[n];if(!i)return;i[k]=k==='qty'?Math.max(1,Math.floor(num(v))||1):(v===''?'':num(v));const c=$('#ct'+n);if(c)c.textContent=rs(num(i.price)*(i.qty||1));sLive();}
+function cartDel(n){CART.items.splice(n,1);drawCart();}
+function custHint(){const f=$('#mBody form'),h=$('#custHint');if(!f||!h)return;const byPh=partyByPhone(f.cphone.value),byNm=partyByNm(f.customer.value);
+  if(byPh&&!f.customer.value.trim()){f.customer.value=byPh.name;}
+  h.innerHTML=byPh&&byNm&&byPh.id!==byNm.id?`<div class="hint warn">Number ${esc(f.cphone.value)} belongs to <b>${esc(byPh.name)}</b>, not ${esc(byNm.name)}.</div>`:byPh?`<div class="hint ok">Existing customer: <b>${esc(byPh.name)}</b> · balance ${balTxt(partyBal(byPh.id))}</div>`:byNm?`<div class="hint ok">Existing customer${byNm.phone?' · '+esc(byNm.phone):''} · balance ${balTxt(partyBal(byNm.id))}</div>`:'';
+  if(byNm&&!f.cphone.value&&byNm.phone)f.cphone.value=byNm.phone;}
+function saleForm(phoneId,editId){if(editId?!need('editSale'):!need('sell'))return;
+  const s=editId?DB.sales.find(x=>x.id===editId):null;if(editId&&!s)return;
+  if(!s&&!DB.phones.some(p=>p.status==='in_stock')&&!DB.accessories.some(a=>a.qty>0)){toast('Nothing in stock. Add a purchase first.',1);return;}
+  CART={editId:editId||null,items:s?s.items.map(i=>({...i})):[]};
+  if(phoneId){const p=DB.phones.find(x=>x.id===phoneId);if(p&&p.status==='in_stock')cartAddPhone(p,true);}
+  const v=s||{date:today(),warranty:DB.settings.warrantyDays,method:'Cash'};
+  openModal(s?`Edit invoice INV-${s.invoice}`:'New Sale',`<form autocomplete="off">
+  <div class="sec">Items</div>
+  <div class="f scanf"><label>Scan IMEI, or type model / accessory name</label><input id="sfQ" data-enter="sfEnter" placeholder="Scan IMEI here — the phone is added to the bill" oninput="sfSearch()" autofocus><div id="sfRes" class="sres2 hidden"></div><div id="sfMsg" class="hint"></div></div>
+  <div id="cart"></div>
+  <div class="sec">Customer</div>
+  <div class="fr"><div class="f"><label>Customer name</label><input name="customer" list="ptL2" placeholder="Walk-in customer" value="${esc(v.customer||'')}" oninput="custHint()"></div>${inp('cphone','Phone',v.cphone,'tel','oninput="custHint()"')}</div>
+  <div id="custHint"></div>${inp('ccnic','Customer CNIC (optional)',v.ccnic)}
+  ${s?(s.tradeInId?`<div class="banner i">${I('swap',16)}<div>Trade-in on this invoice: <b>${esc(s.tradeTitle||'')}</b> — ${rs(s.tradeValue)}. To change the trade-in, cancel this sale and make it again.</div></div>`:''):`
+  <div class="sec">Exchange / trade-in</div>
+  <div class="checks"><label><input type="checkbox" name="trade" onchange="$('#tradeBox').classList.toggle('hidden',!this.checked);sLive()"> Customer is giving an old phone in exchange</label></div>
+  <div id="tradeBox" class="box hidden"><div class="fr"><div class="f"><label>Old phone brand</label><input name="tBrand" list="brL2"></div>${inp('tModel','Model','')}</div>
+   <div class="fr3">${inp('tStorage','Storage','')}${inp('tImei','IMEI','','text','inputmode="numeric" maxlength="24" oninput="imeiHint(this)"')}${sel('tCond','Condition',CONDS,'Used')}</div>
+   <div class="fr">${inp('tValue','Value given for old phone','','number','oninput="sLive()"')}${inp('tExpected','Target sale price','','number')}</div></div>`}
+  <div class="sec">Payment</div>
+  <div class="fr3">${inp('discount','Discount (Rs)',v.discount||'','number','oninput="sLive()" placeholder="0"')}${inp('received','Amount received',s?s.received:'','number','placeholder="Full" oninput="sLive()"')}${accSel('method','Received in',v.method)}</div>
+  <div class="fr">${inp('warranty','Shop warranty (days)',v.warranty,'number')}${inp('date','Date',v.date,'date','required')}</div>
+  <div class="live" id="sLive"></div>${inp('note','Note',v.note)}
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn gr">${I('check',16)} ${s?'Save changes':'Complete sale'}</button></div></form>
+  ${dl('ptL2',DB.parties.map(x=>x.name))}${dl('brL2',BRANDS)}`,(d,f)=>saleSave(d,f),true);
+  drawCart();if(s)custHint();}
+function sLive(){const f=$('#mBody form');if(!f||!$('#sLive')||!CART)return;const cp=CP(),o=oldSale();
+  const sub=sum(CART.items,i=>num(i.price)*(i.qty||1)),cost=sum(CART.items,i=>num(i.cost)*(i.qty||1)),disc=num(f.discount.value),tot=sub-disc;
+  const tv=o?num(o.tradeValue):(f.trade&&f.trade.checked?num(f.tValue.value):0);
+  const rc=f.received.value===''?Math.max(0,tot-tv):num(f.received.value),bal=tot-tv-rc;
+  $('#sLive').innerHTML=`<div><span>Subtotal (${CART.items.length} items)</span><b>${rs(sub)}</b></div>${disc?`<div><span>Discount</span><b class="rd">-${rs(disc)}</b></div>`:''}<div><span>Bill total</span><b>${rs(tot)}</b></div>${cp?`<div><span>Profit</span><b class="${tot-cost>=0?'g':'rd'}">${CART.items.length?rs(tot-cost):'-'}</b></div>`:''}${tv?`<div><span>Trade-in</span><b>${rs(tv)}</b></div>`:''}<div><span>Received</span><b>${rs(rc)}</b></div><div><span>${bal<0?'Payable to customer':'Credit balance'}</span><b class="${bal>0?'or':bal<0?'rd':'g'}">${rs(Math.abs(bal))}</b></div>`;}
+function saleSave(d,f){const old=oldSale(),items=CART.items,cp=CP();
+  if(!items.length){scanErr('The bill is empty. Scan an IMEI or pick a phone / accessory first.');$('#sfQ').focus();return false;}
+  for(const i of items){if(i.kind==='phone'){const p=DB.phones.find(x=>x.id===i.phoneId);if(!p||!phoneAvail(p)){showErr(`${esc(i.title)} is no longer in stock (it may have been sold). Remove it from the bill.`);return false;}}
+    else{const a=DB.accessories.find(x=>x.id===i.accId);if(!a){showErr(`${esc(i.name)} no longer exists. Remove it from the bill.`);return false;}if(num(i.qty)>accAvail(a)){showErr(`Only ${accAvail(a)} × ${esc(a.name)} in stock.`);return false;}}}
+  const miss=items.findIndex(i=>i.price===''||i.price==null);if(miss>=0){toast('Enter the sale price for every item',1);const x=$(`[data-ci="${miss}"]`);if(x)x.focus();return false;}
+  const sub=sum(items,i=>num(i.price)*(i.qty||1)),cost=sum(items,i=>num(i.cost)*(i.qty||1)),disc=num(d.discount),tot=sub-disc;
+  if(disc<0||disc>sub){toast('Discount cannot be more than the bill',1);return false;}
+  const tv=old?num(old.tradeValue):(d.trade?num(d.tValue):0),rec=d.received===''?Math.max(0,tot-tv):num(d.received),cust=d.customer.trim();
+  if(rec<0){toast('Received amount cannot be negative',1);return false;}
+  if(!old&&d.trade&&(!d.tBrand||!d.tModel||!tv)){toast('Enter old phone brand, model and value',1);return false;}
+  if((rec+tv<tot||tv)&&!cust){toast('Customer name is required for credit or trade-in',1);f.customer.focus();return false;}
+  let tIm=null;if(!old&&d.trade){tIm=imeiCheck(d.tImei,'Trade-in IMEI',null);if(tIm.err){beep();showErr(tIm.err);return false;}if(tIm.warn&&!needOk(f,'TImei',tIm.warn+'<br><br>Continue?'))return false;}
+  const zero=items.filter(i=>num(i.price)<=0);
+  if(zero.length&&!needOk(f,'Zero',`Sale price is <b>Rs 0</b> for: ${zero.map(i=>esc(i.title||i.name)).join(', ')}. Give it free?`,'Yes, Rs 0 is correct'))return false;
+  if(tot<cost&&!needOk(f,'Loss',cp?`This bill is at a loss of <b>${rs(cost-tot)}</b>${disc?` (after ${rs(disc)} discount)`:''}. Continue?`:`This bill is <b>below cost price</b>. Please confirm with the owner. Continue?`))return false;
+  if(cust&&!phoneClash(f,cust,d.cphone))return false;
+  const pt=cust?partyByName(cust,d.cphone,'customer'):null;if(pt&&d.ccnic&&!pt.cnic)pt.cnic=d.ccnic;
+  const its=items.map(i=>i.kind==='phone'?{kind:'phone',phoneId:i.phoneId,title:i.title,brand:i.brand,imei:i.imei,imei2:i.imei2,price:num(i.price),cost:num(i.cost)}:{kind:'acc',accId:i.accId,name:i.name,qty:num(i.qty),price:num(i.price),cost:num(i.cost)});
+  const rec2={partyId:pt?pt.id:null,customer:pt?pt.name:'',cphone:d.cphone,ccnic:d.ccnic,items:its,title:saleTitle(its),subtotal:sub,discount:disc,price:tot,cost,received:rec,method:d.method,warranty:num(d.warranty),date:d.date,note:d.note};
+  if(old)old.items.forEach(i=>{if(i.kind==='phone'){const p=DB.phones.find(x=>x.id===i.phoneId);if(p)p.status='in_stock';}else{const a=DB.accessories.find(x=>x.id===i.accId);if(a)a.qty=num(a.qty)+num(i.qty);}});
+  its.forEach(i=>{if(i.kind==='phone')DB.phones.find(x=>x.id===i.phoneId).status='sold';else{const a=DB.accessories.find(x=>x.id===i.accId);a.qty=num(a.qty)-num(i.qty);}});
+  let s;
+  if(old){const before=`${old.title}, total ${rs(old.price)}, discount ${rs(old.discount)}, received ${rs(old.received)}, customer ${old.customer||'Walk-in'}`;
+    ['phoneId','brand','imei','imei2'].forEach(k=>delete old[k]);Object.assign(old,rec2,{edited:today()});s=old;
+    if(s.tradeInId){const t=DB.phones.find(x=>x.id===s.tradeInId);if(t&&pt){t.partyId=pt.id;t.seller=pt.name;}}
+    logA('Sale edited',`INV-${s.invoice}: ${before} → ${s.title}, total ${rs(s.price)}, discount ${rs(s.discount)}, received ${rs(s.received)}, customer ${s.customer||'Walk-in'}`);}
+  else{s={id:uid(),ts:nowTs(),invoice:++DB.seq.inv,...rec2};
+    if(d.trade){const t={id:uid(),ts:nowTs(),pno:++DB.seq.pur,status:'in_stock',brand:d.tBrand,model:d.tModel,storage:d.tStorage,ram:'',color:'',imei1:tIm.v,imei2:'',condition:d.tCond,pta:'PTA Approved',
+      source:'customer',seller:pt.name,sellerPhone:d.cphone,sellerCnic:d.ccnic,partyId:pt.id,cost:tv,paid:0,method:d.method,expected:num(d.tExpected),date:d.date,tradeIn:true,notes:`Trade-in against INV-${s.invoice}`};
+      DB.phones.push(t);s.tradeInId=t.id;s.tradeValue=tv;s.tradeTitle=`${d.tBrand} ${d.tModel}`;}
+    DB.sales.push(s);logA('Sale',`INV-${s.invoice}: ${s.items.map(i=>i.kind==='phone'?`${i.title} ${i.imei||''} ${rs(i.price)}`:`${i.name} x${i.qty} ${rs(i.price*i.qty)}`).join('; ')} — to ${s.customer||'Walk-in'}, total ${rs(tot)}${disc?`, discount ${rs(disc)}`:''}, received ${rs(rec)}${tv?`, trade-in ${rs(tv)}`:''}`);}
+  CART=null;save();render();toast(old?'Sale updated':cp?`Sale saved — profit ${rs(s.price-s.cost)}`:'Sale saved');setTimeout(()=>saleDetail(s.id),120);}
+function saleMsg(s){const tv=num(s.tradeValue),bal=s.price-s.received-tv,wEnd=addDays(s.date,s.warranty||0);
+  return `*${DB.settings.shopName}*\nInvoice INV-${s.invoice} — ${fdate(s.date)}\n${s.items.map(i=>i.kind==='phone'?`${i.title}${i.imei?` (IMEI ${i.imei})`:''}: ${rs(i.price)}`:`${i.name} x${i.qty}: ${rs(i.price*i.qty)}`).join('\n')}${num(s.discount)?`\nDiscount: -${rs(s.discount)}`:''}\nTotal: ${rs(s.price)}${tv?`\nTrade-in: ${rs(tv)}`:''}\nPaid: ${rs(s.received)}${bal>0?`\nBalance due: ${rs(bal)}`:''}${s.warranty?`\nWarranty: ${s.warranty} days (until ${fdate(wEnd)})`:''}\nThank you for your purchase!`;}
+function saleDetail(id){const s=DB.sales.find(x=>x.id===id);if(!s)return;const cp=CP(),tv=num(s.tradeValue),bal=s.price-s.received-tv,wEnd=addDays(s.date,s.warranty||0);
+  openModal(`Invoice INV-${s.invoice}`,tbl(['Item','IMEI','#Qty','#Price','#Total',...(cp?['#Profit']:[])],s.items.map(i=>`<tr ${i.phoneId?`class="click" onclick="phoneDetail('${i.phoneId}')"`:''}><td class="b">${esc(i.kind==='phone'?i.title:i.name)}</td><td class="sub">${esc([i.imei,i.imei2].filter(Boolean).join(' / '))}</td><td class="n">${i.qty||1}</td><td class="n">${rs(i.price)}</td><td class="n">${rs(i.price*(i.qty||1))}</td>${cp?`<td class="n ${i.price-i.cost>=0?'g':'rd'}">${rs((i.price-i.cost)*(i.qty||1))}</td>`:''}</tr>`).join(''))+
+  `<div class="kv" style="margin-top:14px">
+  <b>Customer</b><span>${esc(s.customer||'Walk-in')}${s.cphone?' · '+esc(s.cphone):''}</span><b>Date</b><span>${fdate(s.date)}${s.edited?` <span class="badge b-x">Edited ${fdate(s.edited)}</span>`:''}</span>
+  ${num(s.discount)?`<b>Subtotal</b><span>${rs(s.subtotal)}</span><b>Discount</b><span class="rd">-${rs(s.discount)}</span>`:''}
+  <b>Bill total</b><span class="b">${rs(s.price)}</span>${tv?`<b>Trade-in</b><span>${esc(s.tradeTitle||'')} — ${rs(tv)}</span>`:''}<b>Received</b><span>${rs(s.received)} (${esc(s.method)})</span>
+  ${bal?`<b>${bal>0?'Balance due':'Payable to customer'}</b><span class="${bal>0?'or':'rd'} b">${rs(Math.abs(bal))}</span>`:''}
+  ${cp?`<b>Cost</b><span>${rs(s.cost)}</span><b>Profit</b><span class="${s.price-s.cost>=0?'g':'rd'} b">${rs(s.price-s.cost)}</span>`:''}
+  <b>Warranty</b><span>${s.warranty?`${s.warranty} days · until ${fdate(wEnd)} ${wEnd>=today()?'<span class="badge b-g">Active</span>':'<span class="badge b-x">Expired</span>'}`:'None'}</span>${s.note?`<b>Note</b><span>${esc(s.note)}</span>`:''}</div>
+  <div class="acts" style="margin-top:18px"><button class="btn" onclick="printReceipt('${id}')">${I('print',16)} Print receipt</button><button class="btn ol" onclick="printReceipt('${id}',1)">${I('file',16)} A4 invoice</button>
+  ${s.cphone?`<a class="btn wa" target="_blank" href="https://wa.me/${waNum(s.cphone)}?text=${encodeURIComponent(saleMsg(s))}">${I('msg',16)} WhatsApp</a>`:''}
+  ${s.partyId&&can('customers')?`<button class="btn ol" onclick="closeModal();go('party',{partyId:'${s.partyId}'})">${I('book',16)} Ledger</button>`:''}
+  ${can('editSale')?`<button class="btn ol" onclick="saleForm(null,'${id}')">${I('edit',16)} Edit sale</button><button class="btn dg" onclick="cancelSale('${id}')">${I('undo',16)} Cancel sale</button>`:''}</div>`,null,true);}
+function cancelSale(id){if(!need('cancelSale'))return;const s=DB.sales.find(x=>x.id===id);const t=s.tradeInId&&DB.phones.find(x=>x.id===s.tradeInId);
+  if(t&&t.status!=='in_stock'){showErr('The trade-in phone from this sale has already been sold or returned. Cancel that first.');return;}
+  ask(`Cancel invoice INV-${s.invoice}? All phones and accessories go back to stock${t?' and the trade-in phone is removed':''}.`,()=>{
+    s.items.forEach(i=>{if(i.kind==='phone'){const p=DB.phones.find(x=>x.id===i.phoneId);if(p)p.status='in_stock';}else{const a=DB.accessories.find(x=>x.id===i.accId);if(a)a.qty=num(a.qty)+num(i.qty);}});
+    if(t)DB.phones=DB.phones.filter(x=>x.id!==t.id);DB.sales=DB.sales.filter(x=>x.id!==id);
+    logA('Sale cancelled',`INV-${s.invoice}: ${s.title} — ${s.customer||'Walk-in'}, total ${rs(s.price)}, received ${rs(s.received)}`);save();closeModal();render();toast('Sale cancelled');},{danger:1,ok:'Cancel sale'});}
+
+/* ============ PARTIES / VOUCHERS ============ */
+function partyForm(id,type){if(id?!need('owner'):!need('customers'))return;const p=id?party(id):{type:type||'customer'};
+  openModal(id?'Edit '+p.name:`New ${type==='dealer'?'Supplier':'Customer'}`,`<form>${inp('name','Name *',p.name,'text','required')}<div class="fr">${inp('phone','Phone',p.phone,'tel')}${sel('type','Type',[['customer','Customer'],['dealer','Supplier'],['both','Customer + Supplier']],p.type)}</div>
+  <div class="fr">${inp('cnic','CNIC',p.cnic)}${inp('address','Address',p.address)}</div>
+  ${id||!can('owner')?'':`<div class="sec">Opening balance (optional)</div><div class="fr">${inp('opening','Previous balance','','number')}${sel('openType','Balance type',[['rec','They owe us (receivable)'],['pay','We owe them (payable)']])}</div>`}
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Save</button></div></form>`,d=>{
+    const nm=d.name.trim();if(DB.parties.some(x=>x.id!==id&&x.name.toLowerCase()===nm.toLowerCase())){toast('A party with this name already exists',1);return false;}
+    const clash=partyByPhone(d.phone,id);if(clash){showErr(`Phone number <b>${esc(d.phone)}</b> is already saved for <b>${esc(clash.name)}</b>. One number can belong to only one customer / supplier. Open ${esc(clash.name)} instead, or use a different number.`,'Number already used');return false;}
+    if(id){const before=`${p.name} ${p.phone||''}`;Object.assign(p,{name:nm,phone:d.phone,type:d.type,cnic:d.cnic,address:d.address});
+      DB.phones.filter(x=>x.partyId===id).forEach(x=>x.seller=nm);DB.sales.filter(x=>x.partyId===id).forEach(x=>x.customer=nm);logA('Party edited',`${before} → ${nm} ${d.phone||''}`);}
+    else{const np={id:uid(),name:nm,phone:d.phone,type:d.type,cnic:d.cnic,address:d.address,date:today()};DB.parties.push(np);logA('Party added',`${nm} ${d.phone||''} (${typeLbl(d.type)})`);
+      if(num(d.opening)){const rec=d.openType==='rec';DB.payments.push({id:uid(),ts:'0',partyId:np.id,type:rec?'given':'received',amount:num(d.opening),method:'Cash',date:today(),note:'Opening balance',opening:true,vno:rec?'PV-'+(++DB.seq.pv):'RV-'+(++DB.seq.rv)});logA('Opening balance',`${nm}: ${rs(d.opening)} ${rec?'receivable':'payable'}`);}}
+    save();render();toast('Saved');});}
+function voucherForm(type,pid){const rec=type==='received';if(!need(rec?'receive':'owner'))return;const p=pid?party(pid):null,bal=p?partyBal(p.id):0;
+  openModal(rec?'Receipt Voucher — money received':'Payment Voucher — money paid',`<form>
+  <div class="f"><label>${rec?'Received from':'Paid to'} *</label><input name="party" list="ptL3" value="${esc(p?p.name:'')}" required oninput="vLive(this.value)" placeholder="Customer or supplier name"></div>
+  <div class="live" id="vLive"></div>
+  <div class="fr">${inp('amount','Amount *',p&&((rec&&bal>0)||(!rec&&bal<0))?Math.abs(bal):'','number','required')}${accSel('method',rec?'Received in':'Paid from')}</div>
+  <div class="fr">${inp('date','Date',today(),'date','required')}${inp('note','Note / reference','')}</div>
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn ${rec?'gr':''}">${I('check',16)} Save voucher</button></div></form>${dl('ptL3',DB.parties.map(x=>x.name))}`,d=>{
+    const amt=num(d.amount);if(amt<=0){toast('Enter an amount',1);return false;}const pt=partyByNm(d.party)||partyByName(d.party,'',rec?'customer':'dealer');
+    const v={id:uid(),ts:nowTs(),partyId:pt.id,type,amount:amt,method:d.method,date:d.date,note:d.note,vno:rec?'RV-'+(++DB.seq.rv):'PV-'+(++DB.seq.pv)};DB.payments.push(v);
+    logA(rec?'Payment received':'Payment made',`${v.vno} ${rec?'from':'to'} ${pt.name}: ${rs(amt)} (${d.method})${d.note?' — '+d.note:''}`);save();render();
+    toast(`${v.vno} saved`);});
+  vLive(p?p.name:'');}
+function vLive(n){const el=$('#vLive');if(!el)return;const p=partyByNm(n);
+  el.innerHTML=p?`<div><span>Current balance</span><b>${balTxt(partyBal(p.id))}</b></div><div><span>Phone</span><b>${esc(p.phone||'-')}</b></div>`:`<div><span>Party</span><b class="mt">${n?'New party will be created':'Select a party'}</b></div>`;}
+function delPay(id){if(!need('delete'))return;const x=DB.payments.find(p=>p.id===id);if(!x)return;ask(`Delete voucher <b>${esc(x.vno)}</b> of ${rs(x.amount)}?`,()=>{DB.payments=DB.payments.filter(p=>p.id!==id);const p=party(x.partyId);logA('Voucher deleted',`${x.vno} ${p?p.name:''}: ${rs(x.amount)} (${x.type})`);save();render();toast('Voucher deleted');},{danger:1,ok:'Delete'});}
+function delParty(id){if(!need('delete'))return;const used=DB.phones.some(p=>p.partyId===id)||DB.sales.some(s=>s.partyId===id);
+  if(used){toast('This party has purchase or sale records and cannot be deleted. You can edit the name.',1);return;}
+  ask('Delete this party and all of its payment vouchers?',()=>{const p=party(id);DB.parties=DB.parties.filter(p=>p.id!==id);DB.payments=DB.payments.filter(p=>p.partyId!==id);logA('Party deleted',p?p.name:'');save();go(p&&p.type==='dealer'?'suppliers':'customers');toast('Party deleted');},{danger:1,ok:'Delete'});}
+
+/* ============ CASH / EXPENSE ============ */
+function cashForm(type){if(!need('owner'))return;const tr=type==='transfer';
+  openModal(tr?'Transfer between accounts':type==='in'?'Cash In':'Cash Out',`<form>
+  ${tr?`<div class="fr">${accSel('from','From account','Cash')}${accSel('to','To account','Bank')}</div>`:`<div class="fr">${sel('cat','Category',type==='in'?CASH_CAT_IN:CASH_CAT_OUT)}${accSel('method','Account')}</div>`}
+  <div class="fr">${inp('amount','Amount *','','number','required')}${inp('date','Date',today(),'date','required')}</div>${inp('note','Note','')}
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Save</button></div></form>`,d=>{
+    if(num(d.amount)<=0){toast('Enter an amount',1);return false;}if(tr&&d.from===d.to){toast('Choose two different accounts',1);return false;}
+    const c={id:uid(),ts:nowTs(),vno:'CV-'+(++DB.seq.cv),type,amount:num(d.amount),date:d.date,note:d.note,cat:d.cat||'Transfer',method:d.method,from:d.from,to:d.to};DB.cashEntries.push(c);
+    logA('Cash entry',`${c.vno} ${tr?`${d.from} → ${d.to}`:`${type==='in'?'In':'Out'} ${c.cat} (${d.method})`}: ${rs(c.amount)}`);save();render();toast('Entry saved');});}
+function delCash(id){if(!need('delete'))return;const c=DB.cashEntries.find(x=>x.id===id);ask('Delete this cash voucher?',()=>{DB.cashEntries=DB.cashEntries.filter(x=>x.id!==id);logA('Cash entry deleted',`${c.vno}: ${rs(c.amount)}`);save();render();toast('Deleted');},{danger:1,ok:'Delete'});}
+function expenseForm(id){if(!need('owner'))return;const e=id?DB.expenses.find(x=>x.id===id):{date:today(),cat:EXP_CAT[0],method:'Cash'};
+  openModal(id?`Edit expense ${e.vno}`:'New Expense',`<form><div class="fr"><div class="f"><label>Category *</label><input name="cat" list="ecL" value="${esc(e.cat)}" required></div>${accSel('method','Paid from',e.method)}</div>
+  <div class="fr">${inp('amount','Amount *',e.amount,'number','required')}${inp('date','Date',e.date,'date','required')}</div>${inp('note','Details',e.note)}
+  <div class="acts" style="justify-content:flex-end">${id?`<button type="button" class="btn dg" style="margin-right:auto" onclick="delExp('${id}')">${I('trash',16)} Delete</button>`:''}<button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Save</button></div></form>${dl('ecL',[...EXP_CAT,...DB.expenses.map(x=>x.cat)])}`,d=>{
+    d.amount=num(d.amount);if(d.amount<=0){toast('Enter an amount',1);return false;}
+    if(id){const before=`${e.cat} ${rs(e.amount)}`;Object.assign(e,d);logA('Expense edited',`${e.vno}: ${before} → ${e.cat} ${rs(e.amount)}`);}
+    else{const x={id:uid(),ts:nowTs(),vno:'EV-'+(++DB.seq.ev),...d};DB.expenses.push(x);logA('Expense',`${x.vno} ${x.cat}: ${rs(x.amount)}${x.note?' — '+x.note:''}`);}save();render();toast('Expense saved');});}
+function delExp(id){if(!need('delete'))return;const e=DB.expenses.find(x=>x.id===id);ask('Delete this expense?',()=>{DB.expenses=DB.expenses.filter(x=>x.id!==id);logA('Expense deleted',`${e.vno} ${e.cat}: ${rs(e.amount)}`);save();closeModal();render();toast('Deleted');},{danger:1,ok:'Delete'});}
+
+/* ============ ACCESSORIES ============ */
+function accForm(id){if(id?!need('editPurchase'):!need('buy'))return;const a=id?DB.accessories.find(x=>x.id===id):{};
+  openModal(id?'Edit item':'New Accessory / Part',`<form>${inp('name','Item name *',a.name,'text','required placeholder="e.g. Fast Charger 25W, A32 LCD"')}<div class="fr">${inp('cost','Cost per piece *',a.cost,'number','required')}${inp('price','Sale price *',a.price,'number','required')}</div>
+  ${id?inp('qty','Quantity in stock (stock correction)',a.qty,'number'):`<div class="fr">${inp('qty','Opening quantity',0,'number')}${accSel('method','Paid from')}</div>`}
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Save</button></div></form>`,(d,f)=>{
+    const nm=d.name.trim();if(DB.accessories.some(x=>x.id!==id&&x.name.toLowerCase()===nm.toLowerCase())){toast('An item with this name already exists',1);return false;}
+    if((num(d.cost)<=0||num(d.price)<=0)&&!needOk(f,'Zero',`${num(d.cost)<=0?'Cost':'Sale price'} is <b>Rs 0</b>. Is that correct?`,'Yes, Rs 0 is correct'))return false;
+    if(num(d.price)<num(d.cost)&&!needOk(f,'Loss','Sale price is lower than the cost. Continue?'))return false;
+    if(id){const before=`${a.name} cost ${rs(a.cost)} price ${rs(a.price)} qty ${a.qty}`;Object.assign(a,{name:nm,cost:num(d.cost),price:num(d.price),qty:num(d.qty)});logA('Accessory edited',`${before} → ${a.name} cost ${rs(a.cost)} price ${rs(a.price)} qty ${a.qty}`);}
+    else{const n={id:uid(),name:nm,cost:num(d.cost),price:num(d.price),qty:num(d.qty)};DB.accessories.push(n);if(n.qty>0)DB.accBuys.push({id:uid(),ts:nowTs(),accId:n.id,qty:n.qty,cost:n.cost,total:n.qty*n.cost,method:d.method,date:today()});logA('Accessory added',`${nm} x${n.qty} cost ${rs(n.cost)} price ${rs(n.price)}`);}
+    save();render();toast('Saved');});}
+function accBuy(id){if(!need('buy'))return;const a=DB.accessories.find(x=>x.id===id);
+  openModal('Restock — '+a.name,`<form><div class="fr">${inp('qty','Quantity *','','number','required')}${inp('cost','Cost per piece',a.cost,'number','required')}</div><div class="fr">${accSel('method','Paid from')}${inp('date','Date',today(),'date')}</div>
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Add stock</button></div></form>`,(d,f)=>{
+    const q=num(d.qty),c=num(d.cost);if(q<=0){toast('Enter a quantity',1);return false;}
+    if(c<=0&&!needOk(f,'Zero','Cost per piece is <b>Rs 0</b>. Is that correct?','Yes, Rs 0 is correct'))return false;
+    const tot=a.qty*a.cost+q*c;a.qty+=q;a.cost=Math.round(tot/a.qty);
+    DB.accBuys.push({id:uid(),ts:nowTs(),accId:id,qty:q,cost:c,total:q*c,method:d.method,date:d.date});logA('Accessory restock',`${a.name} +${q} @ ${rs(c)}`);save();render();toast('Stock added');});}
+function accSell(id){if(!need('acc'))return;const a=DB.accessories.find(x=>x.id===id);if(a.qty<=0){toast('Out of stock',1);return;}
+  openModal('Sell — '+a.name,`<form><div class="live"><div><span>In stock</span><b>${a.qty}</b></div>${CP()?`<div><span>Cost</span><b>${rs(a.cost)}</b></div>`:''}</div><div class="fr">${inp('qty','Quantity',1,'number','required')}${inp('price','Price per piece',a.price,'number','required')}</div>
+  <div class="fr">${accSel('method','Received in')}${inp('date','Date',today(),'date')}</div><p class="sub" style="margin-bottom:8px">Selling with a phone? Use New Sale — phones and accessories go on one bill.</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn gr">${I('check',16)} Sell</button></div></form>`,(d,f)=>{
+    const q=num(d.qty),pr=num(d.price);if(q<=0||q>a.qty){toast('Not enough stock',1);return false;}
+    if(pr<=0&&!needOk(f,'Zero','Sale price is <b>Rs 0</b>. Give it free?','Yes, Rs 0 is correct'))return false;
+    if(pr<a.cost&&!needOk(f,'Loss','This price is below cost. Continue?'))return false;
+    a.qty-=q;DB.accSales.push({id:uid(),ts:nowTs(),accId:id,name:a.name,qty:q,price:pr,cost:a.cost,method:d.method,date:d.date});logA('Accessory sale',`${a.name} x${q} @ ${rs(pr)}`);save();render();toast(CP()?`Sold — profit ${rs((pr-a.cost)*q)}`:'Sold');});}
+function delAccSale(id){if(!need('delete'))return;const s=DB.accSales.find(x=>x.id===id);ask('Delete this accessory sale? The quantity returns to stock.',()=>{const a=DB.accessories.find(x=>x.id===s.accId);if(a)a.qty+=num(s.qty);DB.accSales=DB.accSales.filter(x=>x.id!==id);logA('Accessory sale deleted',`${s.name} x${s.qty} @ ${rs(s.price)}`);save();render();toast('Deleted');},{danger:1,ok:'Delete'});}
+function delAcc(id){if(!need('delete'))return;const a=DB.accessories.find(x=>x.id===id);ask('Delete this item? Past sales stay in reports.',()=>{DB.accessories=DB.accessories.filter(x=>x.id!==id);logA('Accessory deleted',`${a.name} (qty ${a.qty})`);save();closeModal();render();toast('Deleted');},{danger:1,ok:'Delete'});}
+
+/* ============ BULK PRICE CHANGE ============ */
+const BULK_MODES=[['set','Set price to (Rs)'],['inc_amt','Increase by Rs'],['dec_amt','Decrease by Rs'],['inc_pct','Increase by %'],['dec_pct','Decrease by %'],['cost_amt','Cost + profit Rs'],['cost_pct','Cost + profit %']];
+function bulkTargets(kind){if(kind==='phone'){const sel=[...SEL.phone].map(id=>DB.phones.find(p=>p.id===id)).filter(p=>p&&p.status==='in_stock');return sel.length?{L:sel,how:'selected'}:{L:invList().filter(p=>p.status==='in_stock'),how:'shown'};}
+  const sel=[...SEL.acc].map(id=>DB.accessories.find(a=>a.id===id)).filter(Boolean);return sel.length?{L:sel,how:'selected'}:{L:accList(),how:'shown'};}
+function bulkCalc(x,kind,mode,v,rnd){const cur=num(kind==='phone'?x.expected:x.price),c=num(x.cost);let n=cur;
+  if(mode==='set')n=v;else if(mode==='inc_amt')n=cur+v;else if(mode==='dec_amt')n=cur-v;else if(mode==='inc_pct')n=cur*(1+v/100);else if(mode==='dec_pct')n=cur*(1-v/100);else if(mode==='cost_amt')n=c+v;else if(mode==='cost_pct')n=c*(1+v/100);
+  if(rnd>1)n=Math.round(n/rnd)*rnd;return Math.max(0,Math.round(n));}
+function bulkPrice(kind){if(!need('price'))return;const{L,how}=bulkTargets(kind);if(!L.length){toast(kind==='phone'?'No phones in stock in this list':'No items',1);return;}
+  const nm=kind==='phone'?'target sale price':'sale price';
+  openModal(`Bulk price change — ${L.length} ${kind==='phone'?'phones':'items'}`,`<form>
+  <p class="mt" style="margin-bottom:10px">Changes the <b>${nm}</b> of ${how==='selected'?'the <b>selected</b>':'all <b>in-stock</b> '+(kind==='phone'?'phones':'items')+' in the current list (use the search and filters, or tick boxes, to narrow it down)'}.</p>
+  <div class="fr3">${sel('mode','Change',BULK_MODES,'inc_pct','onchange="bulkLive()"')}${inp('val','Value *','','number','required oninput="bulkLive()"')}${sel('rnd','Round to',[['1','No rounding'],['10','Nearest 10'],['50','Nearest 50'],['100','Nearest 100'],['500','Nearest 500']],'100','onchange="bulkLive()"')}</div>
+  <div id="bulkPrev"></div>
+  <div class="acts" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Apply to ${L.length}</button></div></form>`,(d,f)=>{
+    const v=num(d.val),rnd=num(d.rnd);if(d.val===''){toast('Enter a value',1);return false;}
+    const ch=L.map(x=>({x,o:num(kind==='phone'?x.expected:x.price),n:bulkCalc(x,kind,d.mode,v,rnd)})).filter(c=>c.o!==c.n);
+    const below=ch.filter(c=>c.n<num(c.x.cost));if(below.length&&!needOk(f,'Below',`${below.length} price(s) will be <b>below cost</b>. Continue?`))return false;
+    ch.forEach(c=>{if(kind==='phone')c.x.expected=c.n;else c.x.price=c.n;});
+    logA('Bulk price change',`${ch.length} ${kind==='phone'?'phones':'accessories'}: ${(BULK_MODES.find(m=>m[0]===d.mode)||[])[1]} ${v}${rnd>1?', rounded to '+rnd:''} — ${ch.slice(0,30).map(c=>`${kind==='phone'?phTitle(c.x)+' '+(c.x.imei1||''):c.x.name} ${rs(c.o)}→${rs(c.n)}`).join('; ')}${ch.length>30?' …':''}`);
+    SEL[kind].clear();save();render();toast(`${ch.length} prices updated`);},true);
+  BULK.kind=kind;BULK.L=L;bulkLive();}
+const BULK={};
+function bulkLive(){const f=$('#mBody form');if(!f||!$('#bulkPrev'))return;const{kind,L}=BULK,v=num(f.val.value),cp=CP();
+  $('#bulkPrev').innerHTML=tbl([kind==='phone'?'Phone':'Item',...(cp?['#Cost']:[]),'#Now','#New'],L.slice(0,60).map(x=>{const o=num(kind==='phone'?x.expected:x.price),n=f.val.value===''?o:bulkCalc(x,kind,f.mode.value,v,num(f.rnd.value));
+    return `<tr><td>${esc(kind==='phone'?phTitle(x):x.name)} <span class="sub">${esc(kind==='phone'?x.imei1||'':'')}</span></td>${cp?`<td class="n">${rs(x.cost)}</td>`:''}<td class="n">${o?rs(o):'-'}</td><td class="n b ${n<num(x.cost)?'rd':n!==o?'g':''}">${rs(n)}</td></tr>`;}).join(''))+(L.length>60?`<p class="sub">…and ${L.length-60} more</p>`:'');}
+
+/* ============ REPAIRS ============ */
+let RPARTS=[];
+function drawRParts(){const el=$('#rParts');if(!el)return;
+  el.innerHTML=(RPARTS.length?tbl(['Part from stock','#Qty','#Cost','#Total',''],RPARTS.map((p,n)=>`<tr><td>${esc(p.name)}</td><td class="n">${p.qty}</td><td class="n">${rs(p.cost)}</td><td class="n">${rs(p.cost*p.qty)}</td><td><button type="button" class="ibtn" onclick="RPARTS.splice(${n},1);drawRParts()">${I('x',14)}</button></td></tr>`).join('')):'')+
+  `<div class="fr" style="margin-top:8px;align-items:end"><div class="f" style="margin:0"><label>Use a part from accessory stock</label><select id="rpSel"><option value="">— select part —</option>${DB.accessories.filter(a=>rpAvail(a)>0).map(a=>`<option value="${a.id}">${esc(a.name)} (${rpAvail(a)} in stock${CP()?', cost '+rs(a.cost):''})</option>`).join('')}</select></div>
+   <div class="acts"><input id="rpQty" type="number" min="1" value="1" style="width:80px"><button type="button" class="btn sm gh" onclick="rpAdd()">${I('plus',14)} Add part</button></div></div>
+   <div class="sub" style="margin-top:6px">Parts from stock: <b>${rs(sum(RPARTS,p=>p.cost*p.qty))}</b> (stock goes down, no cash entry). Parts bought outside go in "Outside parts cost".</div>`;}
+let RP_OLD=[];
+const rpAvail=a=>num(a.qty)+sum(RP_OLD.filter(p=>p.accId===a.id),'qty')-sum(RPARTS.filter(p=>p.accId===a.id),'qty');
+function rpAdd(){const a=DB.accessories.find(x=>x.id===$('#rpSel').value),q=Math.max(1,Math.floor(num($('#rpQty').value)));if(!a){toast('Select a part',1);return;}
+  if(q>rpAvail(a)){toast(`Only ${rpAvail(a)} in stock`,1);return;}const ex=RPARTS.find(p=>p.accId===a.id);if(ex)ex.qty+=q;else RPARTS.push({accId:a.id,name:a.name,qty:q,cost:num(a.cost)});drawRParts();}
+function repairForm(id){if(!need('repair'))return;const r=id?DB.repairs.find(x=>x.id===id):{date:today(),status:'received',due:addDays(today(),2),method:'Cash',parts:[]};if(!r)return;
+  const closed=r.status==='delivered'||r.status==='cancelled';
+  RPARTS=(r.parts||[]).map(p=>({...p}));RP_OLD=r.status==='cancelled'&&r.partsReturned?[]:(r.parts||[]).map(p=>({...p}));
+  openModal(id?`Repair job JOB-${r.job}`:'New Repair Job',`<form>
+  ${r.status==='cancelled'?`<div class="banner w">${I('alert',16)}<div>This job was cancelled on ${fdate(r.cancelDate||r.refundDate)}.${num(r.refund)?` Advance refunded: <b>${rs(r.refund)}</b>.`:''}</div></div>`:''}
+  <div class="sec">Customer &amp; device</div>
+  <div class="fr">${inp('customer','Customer *',r.customer,'text','required list="ptL4"')}${inp('phone','Phone',r.phone,'tel')}</div>
+  <div class="fr">${inp('device','Device *',r.device,'text','required placeholder="e.g. Redmi Note 12"')}${inp('imei','IMEI',r.imei)}</div>
+  ${inp('issue','Problem *',r.issue,'text','required placeholder="Broken screen, not charging..."')}
+  <div class="fr">${inp('lockCode','Screen lock / password',r.lockCode)}${inp('items','Items received (SIM, cover...)',r.items)}</div>
+  <div class="sec">Work &amp; charges</div>
+  <div class="fr3">${inp('tech','Technician',r.tech,'text','list="tcL"')}${inp('due','Promised delivery',r.due,'date')}${r.status==='cancelled'?`<div class="f"><label>Status</label><input value="Cancelled" disabled></div>`:sel('status','Status',[['received','Received'],['working','In progress'],['ready','Ready'],['delivered','Delivered']],r.status)}</div>
+  <div class="fr3">${inp('charges','Charges',r.charges,'number')}${inp('partsCost','Outside parts cost (cash)',r.partsCost,'number')}${inp('received','Advance / received',r.received,'number')}</div>
+  ${r.status==='cancelled'?'':`<div id="rParts"></div>`}
+  <div class="fr" style="margin-top:10px">${accSel('method','Received in',r.method)}${inp('date','Date received',r.date,'date')}</div>${area('note','Notes',r.note)}
+  <div class="acts" style="justify-content:flex-end">${id?`${can('delete')?`<button type="button" class="btn dg" style="margin-right:auto" onclick="delRep('${id}')">${I('trash',16)}</button>`:''}<button type="button" class="btn ol" onclick="printJob('${id}')">${I('print',16)} Job card</button>
+   ${r.phone&&!closed?`<a class="btn wa" target="_blank" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(`Assalam o Alaikum ${r.customer}, your ${r.device} is ready at ${DB.settings.shopName}. Charges: ${rs(r.charges)}${num(r.received)?`, paid ${rs(r.received)}, balance ${rs(r.charges-r.received)}`:''}.`)}">${I('msg',16)} Notify</a>`:''}
+   ${!closed&&can('cancelSale')?`<button type="button" class="btn dg" onclick="cancelRep('${id}')">${I('x',16)} Cancel job</button>`:''}
+   ${!closed?`<button type="button" class="btn gr" onclick="deliverRep('${id}')">${I('check',16)} Deliver</button>`:''}`:''}<button class="btn">${I('check',16)} Save</button></div></form>
+  ${dl('ptL4',DB.parties.map(x=>x.name))}${dl('tcL',DB.repairs.map(x=>x.tech))}`,(d,f)=>{
+    ['charges','partsCost','received'].forEach(k=>d[k]=num(d[k]));if(r.status==='cancelled')d.status='cancelled';
+    if(d.received>d.charges&&d.charges>0&&!needOk(f,'Over','Advance is more than the charges. Continue?'))return false;
+    if(d.status==='delivered'&&r.status!=='delivered')d.deliveredDate=today();
+    if(r.status!=='cancelled'){/* stock parts: give back old, take new */
+      for(const p of RPARTS){const a=DB.accessories.find(x=>x.id===p.accId);if(!a){showErr(`Part ${esc(p.name)} no longer exists in stock`);return false;}if(num(a.qty)+sum(RP_OLD.filter(o=>o.accId===p.accId),'qty')<sum(RPARTS.filter(o=>o.accId===p.accId),'qty')){showErr(`Not enough ${esc(p.name)} in stock`);return false;}}
+      RP_OLD.forEach(p=>{const a=DB.accessories.find(x=>x.id===p.accId);if(a)a.qty=num(a.qty)+num(p.qty);});RPARTS.forEach(p=>{const a=DB.accessories.find(x=>x.id===p.accId);a.qty=num(a.qty)-num(p.qty);});d.parts=RPARTS.map(p=>({...p}));}
+    if(d.status!=='delivered'&&r.status!=='delivered'&&r.status!=='cancelled')d.advance=d.received;
+    const pl=(d.parts||r.parts||[]).map(p=>`${p.name} x${p.qty}`).join(', ');
+    if(id){const before=`status ${r.status}, charges ${rs(r.charges)}, received ${rs(r.received)}`;Object.assign(r,d);logA('Repair edited',`JOB-${r.job} ${r.device}: ${before} → status ${r.status}, charges ${rs(r.charges)}, received ${rs(r.received)}${pl?', parts: '+pl:''}`);}
+    else{const x={id:uid(),ts:nowTs(),job:++DB.seq.job,...d};DB.repairs.push(x);logA('Repair job',`JOB-${x.job} ${x.customer} — ${x.device}: ${x.issue}, charges ${rs(x.charges)}, advance ${rs(x.received)}${pl?', parts: '+pl:''}`);}
+    save();render();toast('Job saved');},true);
+  drawRParts();}
+function deliverRep(id){if(!need('repair'))return;const r=DB.repairs.find(x=>x.id===id);ask(`Deliver <b>${esc(r.device)}</b> to ${esc(r.customer)} and receive the remaining <b>${rs(r.charges-r.received)}</b>?`,()=>{if(r.advance==null)r.advance=num(r.received);r.status='delivered';r.received=r.charges;r.deliveredDate=today();logA('Repair delivered',`JOB-${r.job} ${r.device} to ${r.customer}, charges ${rs(r.charges)}`);save();closeModal();render();toast(CP()?`Delivered — profit ${rs(r.charges-repParts(r))}`:'Delivered');});}
+/* RP-05: cancelling refunds the advance (cash book) and returns stock parts */
+function cancelRep(id){if(!need('cancelSale'))return;const r=DB.repairs.find(x=>x.id===id),adv=num(r.received),hasP=(r.parts||[]).length;
+  openModal(`Cancel job JOB-${r.job}`,`<form><p style="margin-bottom:12px">Cancel the repair of <b>${esc(r.device)}</b> for ${esc(r.customer)}?</p>
+  ${inp('refund','Advance to refund to customer (cash out)',adv,'number')}${accSel('method','Refund from',r.method)}
+  ${hasP?`<div class="checks"><label><input type="checkbox" name="ret" checked> Return the parts used (${esc(r.parts.map(p=>p.name+' x'+p.qty).join(', '))}) back to stock</label></div>`:''}
+  ${num(r.partsCost)?`<p class="sub" style="margin-bottom:10px">Outside parts cost ${rs(r.partsCost)} stays as an expense of this job.</p>`:''}
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Back</button><button class="btn dg">${I('x',16)} Cancel job</button></div></form>`,(d,f)=>{
+    const ref=num(d.refund);if(ref<0||ref>adv){toast(`Refund must be between 0 and ${rs(adv)}`,1);return false;}
+    if(r.advance==null)r.advance=adv;r.status='cancelled';r.cancelDate=today();r.refund=ref;r.refundDate=today();r.refundMethod=d.method;
+    if(hasP&&d.ret){r.parts.forEach(p=>{const a=DB.accessories.find(x=>x.id===p.accId);if(a)a.qty=num(a.qty)+num(p.qty);});r.partsReturned=true;}
+    logA('Repair cancelled',`JOB-${r.job} ${r.device} (${r.customer}): advance ${rs(adv)}, refunded ${rs(ref)}${hasP?d.ret?', parts returned to stock':', parts NOT returned':''}`);save();render();toast(ref?`Job cancelled — ${rs(ref)} refunded`:'Job cancelled');});}
+function delRep(id){if(!need('delete'))return;const r=DB.repairs.find(x=>x.id===id);ask('Delete this repair job? Parts taken from stock go back to stock.',()=>{
+  if(!r.partsReturned)(r.parts||[]).forEach(p=>{const a=DB.accessories.find(x=>x.id===p.accId);if(a)a.qty=num(a.qty)+num(p.qty);});
+  DB.repairs=DB.repairs.filter(x=>x.id!==id);logA('Repair deleted',`JOB-${r.job} ${r.device} (${r.customer}) charges ${rs(r.charges)} received ${rs(r.received)}`);save();closeModal();render();toast('Deleted');},{danger:1,ok:'Delete'});}
+
+/* ============ GLOBAL SEARCH ============ */
+function drawGS(){const q=$('#gq').value.toLowerCase().trim(),box=$('#sres');if(q.length<2){box.classList.add('hidden');return;}
+  const m=(...a)=>a.join(' ').toLowerCase().includes(q),qi=/^[\d\s\-]+$/.test(q)?normImei(q):'';
+  const r=[...DB.phones.filter(p=>(can('buy')||can('sell'))&&(m(p.brand,p.model,p.seller,p.sellerCnic,'pur-'+p.pno)||(qi.length>=4&&imeiOf(p).some(x=>x.includes(qi))))).slice(0,8).map(p=>`<div class="it" onclick="gsGo();phoneDetail('${p.id}')">${I('phone',16)}<div><b>${esc(p.brand)} ${esc(p.model)}</b><div class="sub">${esc(p.imei1||'')} · PUR-${p.pno}</div></div><span style="margin-left:auto">${statusB(p.status)}</span></div>`),
+    ...DB.sales.filter(s=>m(s.customer,s.cphone,'inv-'+s.invoice,s.ccnic,s.title)||(qi.length>=4&&saleImeis(s).some(x=>x.includes(qi)))).slice(0,6).map(s=>`<div class="it" onclick="gsGo();saleDetail('${s.id}')">${I('receipt',16)}<div><b>INV-${s.invoice} ${esc(s.title)}</b><div class="sub">${esc(s.customer||'Walk-in')}</div></div><span style="margin-left:auto">${rs(s.price)}</span></div>`),
+    ...DB.parties.filter(p=>can('customers')&&(m(p.name,p.phone,p.cnic)||(qi.length>=4&&normPhone(p.phone).includes(qi)))).slice(0,6).map(p=>`<div class="it" onclick="gsGo();go('party',{partyId:'${p.id}'})">${I('user',16)}<div><b>${esc(p.name)}</b><div class="sub">${typeLbl(p.type)} · ${esc(p.phone||'')}</div></div><span style="margin-left:auto">${balTxt(partyBal(p.id))}</span></div>`),
+    ...DB.repairs.filter(x=>m(x.customer,x.phone,x.device,x.imei,'job-'+x.job)).slice(0,5).map(x=>`<div class="it" onclick="gsGo();repairForm('${x.id}')">${I('wrench',16)}<div><b>JOB-${x.job} ${esc(x.device)}</b><div class="sub">${esc(x.customer)}</div></div><span style="margin-left:auto">${repB(x.status)}</span></div>`)];
+  box.innerHTML=r.length?r.join(''):'<div class="mt" style="padding:10px">No results</div>';box.classList.remove('hidden');}
+function gsGo(){$('#sres').classList.add('hidden');$('#gq').value='';}
+document.addEventListener('click',e=>{if(!e.target.closest('.tsearch'))$('#sres').classList.add('hidden');});
+
+/* ============ PRINT ============ */
+function doPrint(html){$('#printArea').innerHTML=html;setTimeout(()=>window.print(),80);}
+const shopHead=()=>{const s=DB.settings;return `<h2>${esc(s.shopName)}</h2><div class="c">${esc(s.address||'')}</div><div class="c">${esc(s.phone||'')}</div><hr>`;};
+function printReceipt(id,a4){const s=DB.sales.find(x=>x.id===id),tv=num(s.tradeValue),bal=s.price-s.received-tv,R='style="text-align:right"';
+  doPrint(`<div class="rcpt ${a4?'a4':''}">${shopHead()}<div class="c"><b>SALE INVOICE INV-${s.invoice}</b></div><div class="c">${fdate(s.date)}</div><hr>
+  <table class="nb"><tr><td>Customer:</td><td>${esc(s.customer||'Walk-in')}</td></tr>${s.cphone?`<tr><td>Phone:</td><td>${esc(s.cphone)}</td></tr>`:''}${s.ccnic?`<tr><td>CNIC:</td><td>${esc(s.ccnic)}</td></tr>`:''}</table><hr>
+  <table style="width:100%"><tr><th>Item</th><th ${R}>Qty</th><th ${R}>Amount</th></tr>${s.items.map(i=>`<tr><td><b>${esc(i.kind==='phone'?i.title:i.name)}</b>${i.imei?`<br>IMEI 1: ${esc(i.imei)}`:''}${i.imei2?`<br>IMEI 2: ${esc(i.imei2)}`:''}</td><td ${R}>${i.qty||1}</td><td ${R}>${rs(i.price*(i.qty||1))}</td></tr>`).join('')}</table><hr>
+  <table class="nb" style="width:100%">${num(s.discount)?`<tr><td>Subtotal</td><td ${R}>${rs(s.subtotal)}</td></tr><tr><td>Discount</td><td ${R}>-${rs(s.discount)}</td></tr>`:''}<tr><td><b>Total</b></td><td ${R}><b>${rs(s.price)}</b></td></tr>${tv?`<tr><td>Trade-in (${esc(s.tradeTitle||'')})</td><td ${R}>-${rs(tv)}</td></tr>`:''}<tr><td>Paid (${esc(s.method)})</td><td ${R}>${rs(s.received)}</td></tr>${bal>0?`<tr><td><b>Balance due</b></td><td ${R}><b>${rs(bal)}</b></td></tr>`:''}</table><hr>
+  ${s.warranty?`<div>Shop warranty: ${s.warranty} days (until ${fdate(addDays(s.date,s.warranty))})</div>`:''}<div style="font-size:11px;margin-top:4px">${esc(DB.settings.terms||'')}</div><hr>
+  <div class="c">Thank you for your purchase!</div><br><div>Signature: ______________</div></div>`);}
+function printJob(id){const r=DB.repairs.find(x=>x.id===id);
+  doPrint(`<div class="rcpt">${shopHead()}<div class="c"><b>REPAIR JOB CARD JOB-${r.job}</b></div><div class="c">${fdate(r.date)}</div><hr><table class="nb">
+  <tr><td>Customer:</td><td>${esc(r.customer)}</td></tr><tr><td>Phone:</td><td>${esc(r.phone||'')}</td></tr><tr><td>Device:</td><td>${esc(r.device)}</td></tr><tr><td>IMEI:</td><td>${esc(r.imei||'-')}</td></tr>
+  <tr><td>Problem:</td><td>${esc(r.issue)}</td></tr>${r.items?`<tr><td>Items:</td><td>${esc(r.items)}</td></tr>`:''}<tr><td>Delivery:</td><td>${r.due?fdate(r.due):'-'}</td></tr></table><hr>
+  <table class="nb" style="width:100%"><tr><td>Charges</td><td style="text-align:right">${rs(r.charges)}</td></tr><tr><td>Advance</td><td style="text-align:right">${rs(r.received)}</td></tr><tr><td><b>Balance</b></td><td style="text-align:right"><b>${rs(r.charges-r.received)}</b></td></tr></table><hr>
+  <div style="font-size:11px">Please bring this card when collecting your device. The shop is not responsible for devices not collected within 30 days.</div><br><div>Signature: ______________</div></div>`);}
+function printVoucher(id){const v=allVouchers().find(x=>x.id===id);if(!v)return;
+  doPrint(`<div class="rcpt">${shopHead()}<div class="c"><b>${v.type.toUpperCase()} VOUCHER</b></div><div class="c">${esc(v.vno)} · ${fdate(v.date)}</div><hr>
+  <table class="nb" style="width:100%"><tr><td>${v.type==='Receipt'?'Received from':v.type==='Payment'?'Paid to':'Head'}:</td><td>${esc(v.who)}</td></tr><tr><td>Account:</td><td>${esc(v.acc)}</td></tr><tr><td><b>Amount:</b></td><td><b>${rs(v.amount)}</b></td></tr>${v.note?`<tr><td>Note:</td><td>${esc(v.note)}</td></tr>`:''}</table><hr>
+  <br><table class="nb" style="width:100%"><tr><td>Prepared by: ________</td><td style="text-align:right">Received by: ________</td></tr></table></div>`);}
+function printLedger(pid){const p=party(pid),tx=partyTx(pid);let run=0;
+  doPrint(`<div class="rcpt a4">${shopHead()}<div class="c"><b>ACCOUNT STATEMENT — ${esc(p.name)}</b> ${esc(p.phone||'')}</div><div class="c">Printed on ${fdate(today())}</div><hr>
+  <table style="width:100%"><tr><th>Date</th><th>Ref</th><th>Description</th><th style="text-align:right">Debit</th><th style="text-align:right">Credit</th><th style="text-align:right">Balance</th></tr>${tx.map(t=>{run+=t.amount;return `<tr><td>${fdate(t.date)}</td><td>${esc(t.ref)}</td><td>${esc(t.desc)}</td><td style="text-align:right">${t.amount>0?rs(t.amount):''}</td><td style="text-align:right">${t.amount<0?rs(-t.amount):''}</td><td style="text-align:right">${rs(run)}</td></tr>`}).join('')}</table><hr>
+  <div class="c"><b>${run>0?'Balance due from you: '+rs(run):run<0?'Balance payable by shop: '+rs(-run):'Account settled'}</b></div></div>`);}
+function printReport(){const[f,t]=rangeOf();doPrint(`<div class="rcpt a4">${shopHead()}<div class="c"><b>${(RTABS.find(x=>x[0]===state.repTab)||[])[1]} REPORT</b> · ${['stock','parties'].includes(state.repTab)?'As of '+fdate(today()):fdate(f)+' – '+fdate(t)}</div><hr>${$('#rep').innerHTML}</div>`);}
+function printCashbook(){const[f,t]=rangeOf();doPrint(`<div class="rcpt a4">${shopHead()}<div class="c"><b>CASH BOOK — ${state.cbAcc==='all'?'All accounts':state.cbAcc}</b> · ${fdate(f)} – ${fdate(t)}</div><hr>${$('#list').querySelector('.tw').outerHTML}</div>`);}
+
+/* ============ CSV / BACKUP ============ */
+function dlFile(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);}
+function csv(kind){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;let rows;const[f,t]=rangeOf();
+  if(kind==='report'){rows=REP_ROWS;if(!rows.length){toast('Nothing to export in this report',1);return;}}
+  else if(kind==='stock')rows=[['PUR No','Date','Brand','Model','Storage','IMEI1','IMEI2','Condition','PTA','Supplier','Cost','Paid','Target','Status']].concat(DB.phones.map(p=>['PUR-'+p.pno,p.date,p.brand,p.model,p.storage,p.imei1,p.imei2,p.condition,p.pta,p.seller,p.cost,p.paid,p.expected,p.status]));
+  else if(kind==='log')rows=[['Date','Time','User','Role','Action','Details']].concat(logList().map(x=>{const d=new Date(x.ts);return[x.date,d.toLocaleTimeString('en-GB'),x.user,x.role,x.action,x.detail];}));
+  else if(kind==='cashbook')rows=[['Date','Ref','Description','Account','In','Out']].concat(cashMoves().filter(x=>x.date>=f&&x.date<=t&&(state.cbAcc==='all'||x.acc===state.cbAcc)).map(x=>[x.date,x.ref,x.desc,x.acc,x.in,x.out]));
+  dlFile(`${kind}-${today()}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');toast('CSV downloaded');}
+function backup(){if(!need('settings'))return;DB.settings.lastBackup=today();logA('Backup downloaded','');save();dlFile(`mobile-shop-backup-${today()}.json`,JSON.stringify(DB),'application/json');toast('Backup downloaded');render();}
+function restore(el){if(!need('settings')){el.value='';return;}const file=el.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.phones||!d.settings)throw 0;
+  ask(`This backup contains <b>${d.phones.length}</b> phones and <b>${d.sales.length}</b> sales. Your current data will be replaced. Continue?`,async()=>{if(STORE.mode==='file')try{await apiGet('/backupnow','&tag=before-restore');}catch(e){}const keep={users:DB.users,license:DB.settings.license,recovery:DB.settings.recovery};DB=migrate(d);if(!DB.users.length&&keep.users.length){DB.users=keep.users;DB.settings.recovery=keep.recovery;}if(!DB.settings.license)DB.settings.license=keep.license;logA('Data restored','From backup file '+file.name);save();render();toast('Backup restored');},{danger:1,ok:'Restore'});}catch(e){toast('This is not a valid backup file',1);}el.value='';};r.readAsText(file);}
+function resetAll(){if(!need('settings'))return;ask('This permanently deletes <b>all</b> phones, sales, ledgers, vouchers and shop settings on this computer (users, PINs and licence are kept). Download a backup first if you may need it.',async()=>{if(STORE.mode==='file')try{await apiGet('/backupnow','&tag=before-delete');}catch(e){}const k={users:DB.users,lic:DB.settings.license,rec:DB.settings.recovery,log:DB.log};DB=blank();DB.users=k.users;DB.settings.license=k.lic;DB.settings.recovery=k.rec;DB.log=k.log;logA('ALL DATA DELETED','');save();go('dashboard');toast('All data deleted');},{danger:1,ok:'Delete everything',type:'DELETE',title:'Delete all data'});}
+function removeDemo(){if(!need('settings'))return;ask('Remove all demo records? Anything you entered yourself will be kept.',()=>{['phones','sales','parties','payments','expenses','accessories','accBuys','accSales','repairs','cashEntries'].forEach(k=>DB[k]=DB[k].filter(x=>!x.demo));
+  if(DB.settings.demoOpening){ACCOUNTS.forEach(a=>DB.settings.opening[a]=0);delete DB.settings.demoOpening;}
+  if(!DB.phones.length&&!DB.sales.length)DB.seq={inv:1000,pur:1000,rv:0,pv:0,ev:0,cv:0,job:100,pb:0};logA('Demo data removed','');save();render();toast('Demo data removed');},{ok:'Remove demo data'});}
+
+/* ============ DEMO ============ */
+function loadDemo(){if(!DEMO)return;const t=today(),d=n=>addDays(t,-n),ts=()=>String(Date.now()+Math.random()),D={demo:true};
+  const P=(name,phone,type)=>{const p=partyByName(name,phone,type);p.demo=true;return p;};
+  const add=(brand,model,storage,imei,cond,seller,sp,src,cost,paid,day,exp)=>{const pt=P(seller,sp,src);const p={...D,id:uid(),ts:ts(),pno:++DB.seq.pur,status:'in_stock',brand,model,storage,ram:'8GB',color:['Black','Blue','Green','White'][Math.floor(Math.random()*4)],imei1:imei,imei2:'',condition:cond,pta:'PTA Approved',box:true,charger:cond!=='Kit Only',battery:cond==='Used'?'87':'',source:src,seller,sellerPhone:pt.phone,sellerCnic:'',partyId:pt.id,cost,paid,method:'Cash',expected:exp,date:d(day),notes:''};DB.phones.push(p);return p;};
+  const sell=(p,cust,cp,price,rec,day,m='Cash')=>{const pt=cust?P(cust,cp,'customer'):null,items=[{kind:'phone',phoneId:p.id,title:`${p.brand} ${p.model} ${p.storage}`,brand:p.brand,imei:p.imei1,imei2:'',price,cost:p.cost}];DB.sales.push({...D,id:uid(),ts:ts(),invoice:++DB.seq.inv,items,title:items[0].title,subtotal:price,discount:0,partyId:pt?pt.id:null,customer:cust,cphone:cp,price,cost:p.cost,received:rec,method:m,warranty:7,date:d(day),note:''});p.status='sold';};
+  const a=add('Samsung','Galaxy A54','128GB','352617118234561','Used','Hall Road Traders','03001234567','dealer',62000,40000,9,70000);
+  const b=add('Apple iPhone','13','128GB','356789104512347','Used','Bilal Ahmed','03214567890','customer',118000,118000,6,132000);
+  const c=add('Infinix','Hot 40','256GB','861234509876541','New (Box Pack)','Hall Road Traders','03001234567','dealer',36500,36500,5,39500);
+  const e=add('Redmi','Note 13','256GB','869012345678902','New (Box Pack)','Mobile Mall Dealer','03331112233','dealer',52000,52000,4,56500);
+  add('Tecno','Spark 20','128GB','357812345612890','New (Box Pack)','Mobile Mall Dealer','03331112233','dealer',31000,20000,2,34000);
+  add('Oppo','A78','128GB','866123456789011','Used','Usman Ali','03451234567','customer',38000,38000,45,43000);
+  add('Vivo','Y36','256GB','865432109876543','Used','Hamza Mobiles','03011223344','dealer',41000,41000,1,45500);
+  add('Samsung','Galaxy S21','256GB','354321098765432','Used','Hall Road Traders','03001234567','dealer',74000,74000,38,82000);
+  sell(a,'Kamran Khan','03007654321',69500,60000,3);sell(b,'','',131000,131000,2,'Bank');sell(c,'Ali Raza','03121234567',39000,39000,1,'JazzCash');sell(e,'Zeeshan Malik','03229876543',56000,50000,0);
+  const kp=DB.parties.find(x=>x.name==='Kamran Khan');DB.payments.push({...D,id:uid(),ts:ts(),partyId:kp.id,type:'received',amount:5000,method:'Cash',date:d(1),note:'Part payment',vno:'RV-'+(++DB.seq.rv)});
+  const hr=DB.parties.find(x=>x.name==='Hall Road Traders');DB.payments.push({...D,id:uid(),ts:ts(),partyId:hr.id,type:'given',amount:10000,method:'Bank',date:d(2),note:'',vno:'PV-'+(++DB.seq.pv)});
+  [['Shop Rent',35000,t.slice(0,8)+'01','Monthly rent'],['Tea / Food',600,t,''],['Electricity Bill',8400,d(3),''],['Salary',25000,d(1),'Helper salary']].forEach(([cat,amount,date,note])=>DB.expenses.push({...D,id:uid(),ts:ts(),vno:'EV-'+(++DB.seq.ev),cat,amount,date,note,method:'Cash'}));
+  const ac=[['Fast Charger 25W',650,1200,15],['Silicone Cover',120,350,40],['Tempered Glass',60,250,60],['Handsfree',180,450,20],['Power Bank 10000mAh',1900,2800,2]].map(([n,c,p,q])=>{const x={...D,id:uid(),name:n,cost:c,price:p,qty:q};DB.accessories.push(x);DB.accBuys.push({...D,id:uid(),ts:ts(),accId:x.id,qty:q,cost:c,total:q*c,method:'Cash',date:d(10)});return x;});
+  [[0,2,1200,1],[1,5,350,0],[2,8,250,0],[3,1,450,2]].forEach(([i,q,p,day])=>{ac[i].qty-=q;DB.accSales.push({...D,id:uid(),ts:ts(),accId:ac[i].id,name:ac[i].name,qty:q,price:p,cost:ac[i].cost,method:'Cash',date:d(day)});});
+  DB.repairs.push({...D,id:uid(),ts:ts(),job:++DB.seq.job,parts:[],customer:'Faisal',phone:'03211234567',device:'Redmi Note 10',imei:'',issue:'Screen replacement',tech:'Asif',due:d(-1),charges:6500,partsCost:4200,received:2000,method:'Cash',status:'working',date:d(1),note:''},
+    {...D,id:uid(),ts:ts(),job:++DB.seq.job,parts:[],customer:'Sana',phone:'03331234567',device:'iPhone 11',imei:'',issue:'Battery replacement',tech:'Asif',due:d(0),charges:7000,partsCost:4500,received:7000,method:'Cash',status:'delivered',date:d(2),deliveredDate:d(0),note:''},
+    {...D,id:uid(),ts:ts(),job:++DB.seq.job,parts:[],customer:'Bilal',phone:'03451112222',device:'Samsung A32',imei:'',issue:'Charging port',tech:'Asif',due:d(1),charges:1500,partsCost:400,received:0,method:'Cash',status:'ready',date:d(3),note:''});
+  DB.cashEntries.push({...D,id:uid(),ts:ts(),vno:'CV-'+(++DB.seq.cv),type:'transfer',amount:20000,from:'Cash',to:'Bank',cat:'Transfer',date:d(1),note:'Deposit'});
+  if(!sum(ACCOUNTS,a=>DB.settings.opening[a])){DB.settings.opening.Cash=500000;DB.settings.opening.Bank=100000;DB.settings.demoOpening=true;}
+  go('dashboard');toast('Demo account — nothing is saved');}
+
+/* ============ ACTIVITY LOG ============ */
+V.activity=()=>{const users=[...new Set(DB.log.map(x=>x.user))];
+  return ph('Activity Log','Every change: who did it and when. Entries cannot be edited or deleted.',`<button class="btn ol" onclick="csv('log')">${I('down',16)} Export CSV</button>`)+rangeBar()+
+  `<div class="bar">${searchIn('log','Search action, invoice, IMEI, name...','drawLog')}<select onchange="state.filter.logU=this.value;drawLog()"><option value="">All users</option>${users.map(u=>`<option ${state.filter.logU===u?'selected':''}>${esc(u)}</option>`).join('')}</select></div><div id="list"></div>`;};
+AFTER.activity=()=>drawLog();
+function logList(){const[f,t]=rangeOf(),q=qv('log').toLowerCase().trim(),u=state.filter.logU||'';return DB.log.filter(x=>x.date>=f&&x.date<=t&&(!u||x.user===u)&&(!q||[x.action,x.detail,x.user].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);}
+function drawLog(){const L=logList();const del=/delet|cancel|edit|restor|bulk|DELETED|reset/i;
+  $('#list').innerHTML=L.length?tbl(['Date & time','User','Action','Details'],L.slice(0,1000).map(x=>`<tr><td>${new Date(x.ts).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.user)}</b> <span class="sub">${x.role==='salesman'?'Salesman':'Owner'}</span></td><td><span class="badge ${del.test(x.action)?'b-r':'b-x'}">${esc(x.action)}</span></td><td class="wr">${esc(x.detail)}</td></tr>`).join(''))+(L.length>1000?`<p class="sub" style="margin-top:8px">Showing latest 1000 of ${L.length}. Narrow the date range or search.</p>`:''):empty('clock','No activity in this period');}
+
+/* ============ USERS / LOGIN / RECOVERY ============ */
+const hasLogin=()=>DB.users.some(u=>u.role==='owner'&&u.pin);
+let LOCKED=false,LOCK_U=null,PIN_FAILS=0,PIN_WAIT=0;
+function userForm(id,role){if(!need('settings'))return;const u=id?DB.users.find(x=>x.id===id):{role,active:true};
+  openModal(id?`Edit user — ${u.name}`:role==='owner'?'Set owner PIN':'Add salesman',`<form>${inp('name','Name *',u.name||(role==='owner'?DB.settings.owner||'Owner':''),'text','required')}
+  <div class="fr">${inp('pin',id?'New PIN (leave empty to keep)':'PIN (4–6 digits) *','','password',`inputmode="numeric" maxlength="6" autocomplete="new-password" ${id?'':'required'}`)}${inp('pin2','Repeat PIN','','password','inputmode="numeric" maxlength="6" autocomplete="new-password"')}</div>
+  ${u.role==='salesman'&&id?`<div class="checks"><label><input type="checkbox" name="active" ${u.active!==false?'checked':''}> Active (untick to block this salesman from logging in)</label></div>`:''}
+  <p class="sub" style="margin-bottom:10px">The PIN is stored encrypted (hashed) — nobody can read it from the data file.</p>
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ol" onclick="closeModal()">Cancel</button><button class="btn">${I('check',16)} Save</button></div></form>`,d=>{
+    const nm=d.name.trim();if(DB.users.some(x=>x.id!==id&&x.name.toLowerCase()===nm.toLowerCase())){toast('A user with this name already exists',1);return false;}
+    if(d.pin||!id){if(!/^\d{4,6}$/.test(d.pin)){toast('PIN must be 4 to 6 digits',1);return false;}if(d.pin!==d.pin2){toast('The two PINs do not match',1);return false;}}
+    (async()=>{const first=!hasLogin()&&u.role==='owner';if(d.pin)u.pin=await makeSecret(d.pin);u.name=nm;if(u.role==='salesman'&&id)u.active=!!d.active;
+      if(!id){u.id=uid();u.date=today();DB.users.push(u);}if(ME&&ME.id===u.id)ME=u;if(first)ME=u;
+      logA(id?'User edited':'User added',`${nm} (${u.role})${d.pin?' — PIN set':''}${u.active===false?' — disabled':''}`);
+      if(first)await newRecovery(true);save();render();toast('Saved');})();});}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(12));return [...r].map(x=>A[x%A.length]).join('').match(/.{4}/g).join('-');}
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function newRecovery(first){if(!first&&!need('settings'))return;const code=genCode();DB.settings.recovery=await makeSecret(normCode(code));logA('Recovery code created','');save();
+  ask(`<b>Write this recovery code down and keep it safe</b> (not on this laptop). If you ever forget the owner PIN, this code lets you set a new one.<div class="mid" style="margin:14px 0;font-size:22px">${code}</div>This code is shown only once.${first?'':' Any older recovery code no longer works.'}`,()=>{},{title:'Recovery code',ok:'I have written it down',noCancel:1});}
+function lockBox(mode){const b=$('#lockBox');if(mode==='recover'){b.innerHTML=`<div>${I('shield',40)}</div><h3 style="margin-top:6px">Reset owner PIN</h3><p class="mt" style="font-size:13px">Enter the recovery code you wrote down when the PIN was set.</p>
+   <input id="recIn" class="txt" placeholder="XXXX-XXXX-XXXX" autocomplete="off"><input id="np1" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN"><input id="np2" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat new PIN">
+   <button class="btn full" onclick="doRecover()">Set new PIN</button><button class="btn sm ol" style="margin-top:10px" onclick="lockBox()">Back</button>
+   <p class="sub" style="margin-top:12px">Lost the recovery code too? Restore a backup taken before the PIN was set, or contact your software provider.</p>`;setTimeout(()=>$('#recIn').focus(),50);return;}
+  const us=DB.users.filter(u=>u.pin&&u.active!==false);if(!LOCK_U||!us.some(u=>u.id===LOCK_U))LOCK_U=(us.find(u=>u.role==='owner')||us[0]||{}).id;
+  b.innerHTML=`<div>${I('lock',40)}</div><h3 style="margin-top:6px">${esc(DB.settings.shopName)}</h3><p class="mt" style="font-size:13px">${us.length>1?'Select your name and enter your PIN':'Enter your PIN to continue'}</p>
+   ${us.length>1?`<div class="chips" style="justify-content:center;margin-top:12px">${us.map(u=>`<button class="chip ${u.id===LOCK_U?'on':''}" onclick="LOCK_U='${u.id}';lockBox()">${esc(u.name)}</button>`).join('')}</div>`:''}
+   <input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="btn full" onclick="unlock()">Unlock</button>
+   <button class="btn sm ol" style="margin-top:10px" onclick="lockBox('recover')">Forgot owner PIN?</button>`;
+  const pi=$('#pinIn');pi.addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});setTimeout(()=>pi.focus(),50);}
+function showLock(){LOCKED=true;ME=null;closeModal();$('#lockScr').classList.remove('hidden');lockBox();render();}
+function lockApp(){if(ME)logA('Logged out',ME.name);if(winActive)save();showLock();}
+async function unlock(){const pin=$('#pinIn').value,u=DB.users.find(x=>x.id===LOCK_U);$('#pinIn').value='';
+  if(Date.now()<PIN_WAIT){toast(`Too many wrong PINs. Wait ${Math.ceil((PIN_WAIT-Date.now())/1000)} seconds.`,1);return;}
+  if(!u||!(await checkSecret(u.pin,pin))){PIN_FAILS++;if(PIN_FAILS>=5)PIN_WAIT=Date.now()+30000*Math.pow(2,PIN_FAILS-5);toast('Wrong PIN',1);return;}
+  PIN_FAILS=0;ME=u;LOCKED=false;$('#lockScr').classList.add('hidden');logA('Logged in',u.name);if(winActive)save();go('dashboard');}
+async function doRecover(){const c=normCode($('#recIn').value),a=$('#np1').value,b2=$('#np2').value;
+  if(!DB.settings.recovery){toast('No recovery code was created for this shop',1);return;}
+  if(Date.now()<PIN_WAIT){toast('Please wait and try again',1);return;}
+  if(!(await checkSecret(DB.settings.recovery,c))){PIN_FAILS++;if(PIN_FAILS>=5)PIN_WAIT=Date.now()+30000*Math.pow(2,PIN_FAILS-5);toast('Recovery code is not correct',1);return;}
+  if(!/^\d{4,6}$/.test(a)||a!==b2){toast('Enter the same 4–6 digit PIN twice',1);return;}
+  const o=DB.users.find(u=>u.role==='owner');o.pin=await makeSecret(a);ME=o;LOCKED=false;$('#lockScr').classList.add('hidden');logA('Owner PIN reset','Using recovery code');await newRecovery(true);save();go('dashboard');}
+
+/* ============ LICENCE ============ */
+const LIC_PUB={kty:'EC',crv:'P-256',x:'keSZNXv0zt3FtWQAxXVqv8PgHvQ-WPgNC1gb6zcKZvk',y:'aHye0Eh3uUQPz8U7MOLyg9A9HB6Yq9qcA58WmWOuyEg'};
+const VENDOR_CONTACT='0302-0942751',VENDOR_WA='923020942751';
+const LIC={ok:false,machine:''};let DEMO=false;
+const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function licVerify(key,machine){key=String(key||'').trim().replace(/\s+/g,'');if(!key)return null;
+  try{const m=key.match(/^MS1-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m)return{bad:'This is not a valid licence key'};
+    const payload=new TextDecoder().decode(b64u(m[1])),[mid,exp,name]=payload.split('|');
+    const k=await crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(m[2]),new TextEncoder().encode(payload))))return{bad:'This licence key is not valid'};
+    if(mid!==machine)return{bad:'This key was made for a different computer (Machine ID '+mid+')'};
+    if(exp!=='LIFETIME'&&exp<isoD(new Date(Math.max(Date.now(),num(DB.settings.maxTs)))))return{bad:'This licence expired on '+fdate(exp)};
+    return{ok:true,exp,name};}catch(e){return{bad:'This licence key is not valid'};}}
+async function licInit(){let mid=STORE.info.machineId;
+  if(!mid){mid=localStorage.getItem('msMachine');if(!mid){mid=hex(crypto.getRandomValues(new Uint8Array(8))).toUpperCase().match(/.{4}/g).join('-');localStorage.setItem('msMachine',mid);}}
+  LIC.machine=mid;const v=await licVerify(DB.settings.license,mid);
+  if(v&&v.ok){LIC.ok=true;LIC.exp=v.exp;LIC.name=v.name;}else{LIC.ok=false;LIC.keyErr=v&&v.bad;}}
+function licBanner(){let h='';
+  if(DATE_WARN&&can('settings'))h+=`<div class="banner r">${I('clock',18)}<div><b>Computer date / time looks wrong.</b> ${DATE_WARN} Fix it in Windows (Settings → Time &amp; language) before entering records.</div><button class="btn sm" onclick="clockOk()">Clock is correct</button></div>`;
+  else if(DATE_WARN)h+=`<div class="banner r">${I('clock',18)}<div><b>Computer date / time looks wrong.</b> Tell the owner before entering records.</div></div>`;
+  if(DEMO)h+=`<div class="banner i">${I('shield',18)}<div><b>Demo account</b> — nothing you enter here is saved. To get your own account, WhatsApp <b>${VENDOR_CONTACT}</b>.</div><button class="btn sm" onclick="waPop()">Create account</button><button class="btn sm ol" onclick="location.reload()">Exit demo</button></div>`;
+  if(LIC.ok&&LIC.exp!=='LIFETIME'&&LIC.exp<addDays(today(),15)&&can('settings'))h+=`<div class="banner w">${I('shield',18)}<div>Your account ends on <b>${fdate(LIC.exp)}</b>. WhatsApp <b>${VENDOR_CONTACT}</b> to renew.</div></div>`;
+  if(hasLogin()&&!DB.settings.recovery&&can('settings'))h+=`<div class="banner w">${I('shield',18)}<div>No recovery code yet. If the owner PIN is forgotten you will be locked out.</div><button class="btn sm" onclick="newRecovery()">Create code</button></div>`;
+  if(!hasLogin()&&(DB.phones.length||DB.sales.length)&&!hasDemo())h+=`<div class="banner w">${I('lock',18)}<div>No PIN is set — anyone using this computer can delete records. Set an owner PIN and give salesmen their own login.</div><button class="btn sm" onclick="go('settings')">Set PIN</button></div>`;
+  return h;}
+function licCard(){return LIC.ok?`<p style="margin-bottom:10px"><span class="badge b-g">Active account</span> ${LIC.name?esc(LIC.name)+' · ':''}${LIC.exp==='LIFETIME'?'Lifetime':'Valid until '+fdate(LIC.exp)}</p>
+  <div class="f"><label>Machine ID of this computer</label><div class="acts"><span class="mid">${esc(LIC.machine)}</span><button class="btn sm ol" onclick="copyTxt('${esc(LIC.machine)}')">Copy</button></div></div>`
+  :`<p style="margin-bottom:10px"><span class="badge b-o">Demo account</span> Nothing is saved. WhatsApp <b>${VENDOR_CONTACT}</b> to create your own account.</p><button class="btn" onclick="waPop()">Create account</button> <button class="btn ol" onclick="location.reload()">Exit demo</button>`;}
+function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast(t));else toast(t);}
+async function activate(key){const v=await licVerify(key,LIC.machine);if(!v){toast('Paste the licence key first',1);return;}if(!v.ok){showErr(esc(v.bad),'Licence not activated');return;}
+  DB.settings.license=key.trim().replace(/\s+/g,'');Object.assign(LIC,{ok:true,exp:v.exp,name:v.name});logA('Account activated',`${v.name||''} ${v.exp}`);if(winActive)save();
+  $('#licScr').classList.add('hidden');toast('Welcome! Your account is active');if(hasLogin()&&!ME)showLock();else render();dateCheck();}
+/* login page */
+function showLic(){$('#licScr').classList.remove('hidden');$('#licBox').innerHTML=`<div>${I('lock',40)}</div><h3 style="margin:6px 0">Mobile Shop Manager</h3>
+  <p class="mt" style="font-size:13px;margin-bottom:12px;line-height:1.5">${LIC.keyErr?'<span class="rd">'+esc(LIC.keyErr)+'.</span> ':''}Log in with your account key.</p>
+  <p class="sub" style="margin-bottom:4px">Machine ID of this computer</p><div class="mid">${esc(LIC.machine)}</div> <button class="btn sm ol" onclick="copyTxt('${esc(LIC.machine)}')">Copy</button>
+  <textarea id="licIn2" rows="3" placeholder="Paste your account key (MS1-...)" style="margin:14px 0 10px"></textarea>
+  <button class="btn full" onclick="activate($('#licIn2').value)">${I('check',16)} Login</button>
+  <button class="btn full gh" style="margin-top:10px" onclick="startDemo()">${I('phone',16)} Open demo account</button>
+  <p class="sub" style="margin-top:16px">Don't have an account? <a href="#" style="color:var(--p);font-weight:700" onclick="waPop();return false">Create new account</a></p>
+  ${DB.phones.length||DB.sales.length?`<button class="btn sm ol" style="margin-top:10px" onclick="rawBackup()">${I('down',14)} Download my data (backup)</button>`:''}`;}
+function waPop(){const m=LIC.machine,t=encodeURIComponent(`Assalam o Alaikum, I want to create a Mobile Shop Manager account. My Machine ID: ${m}`);
+  let d=$('#waPop');if(d)d.remove();d=document.createElement('div');d.id='waPop';d.className='lockscr';d.style.cssText='z-index:101;background:#0f172acc';d.onclick=e=>{if(e.target===d)d.remove();};
+  d.innerHTML=`<div class="box2"><div style="color:#16a34a">${I('msg',40)}</div><h3 style="margin:6px 0">Create new account</h3>
+  <p class="mt" style="font-size:13px;line-height:1.6">To create your account, send a WhatsApp message to</p><p style="font-size:24px;font-weight:800;margin:8px 0">${VENDOR_CONTACT}</p>
+  <p class="mt" style="font-size:13px;line-height:1.6">Also send your Machine ID <b>${esc(m)}</b>. Your account key will be sent to you on WhatsApp.</p>
+  <a class="btn wa full" style="margin-top:14px" target="_blank" href="https://wa.me/${VENDOR_WA}?text=${t}">${I('msg',16)} Open WhatsApp</a>
+  <button class="btn sm ol" style="margin-top:10px" onclick="$('#waPop').remove()">Close</button></div>`;document.body.appendChild(d);}
+/* demo: memory only, never saved */
+function startDemo(){DEMO=true;DB=blank();DB.settings.shopName='Demo Mobile Shop';ME=null;LOCKED=false;$('#licScr').classList.add('hidden');$('#lockScr').classList.add('hidden');loadDemo();}
+function rawBackup(){dlFile(`mobile-shop-backup-${today()}.json`,JSON.stringify(DB),'application/json');}
+
+/* ============ COMPUTER DATE CHECK ============ */
+let DATE_WARN='';const T0=Date.now()-performance.now();
+async function dateCheck(silent){const now=Date.now(),last=Math.max(num(DB.settings.maxTs),...DB.log.slice(-30).map(x=>num(x.ts)));let msg='';
+  if(last&&now<last-6*36e5)msg=`It shows <b>${new Date(now).toLocaleString('en-GB')}</b>, but records were already saved on <b>${new Date(last).toLocaleString('en-GB')}</b>.`;
+  else if(new Date().getFullYear()<2025)msg=`It shows ${fdate(today())}.`;
+  if(!msg&&STORE.mode==='file'){try{const r=await apiGet('/nettime');if(r.ok){const nt=Date.parse(r.date),diff=Date.now()-nt;if(Math.abs(diff)>3*36e5)msg=`It is <b>${Math.round(Math.abs(diff)/36e5)} hours ${diff>0?'ahead of':'behind'}</b> the internet time (${new Date(nt).toLocaleString('en-GB')}).`;}}catch(e){}}
+  const changed=msg!==DATE_WARN;DATE_WARN=msg;if(changed&&state.view==='dashboard'&&!LOCKED)render();
+  if(msg&&!silent)ask(`<b>The computer's date / time looks wrong.</b> ${msg}<br><br>Sales, purchases and reports will get the wrong dates. Please correct the date in Windows (Settings → Time &amp; language → Set time automatically).`,()=>{},{title:'Check the date',ok:'OK',noCancel:1});}
+function clockOk(){if(!need('settings'))return;ask('Only do this if the date and time shown on this computer are really correct now. Continue?',()=>{DB.settings.maxTs=Date.now();DATE_WARN='';logA('Clock warning dismissed',new Date().toLocaleString('en-GB'));save();render();});}
+/* detects the clock being changed while the app is open */
+setInterval(()=>{const drift=Date.now()-(T0+performance.now());if(Math.abs(drift)>10*60e3&&!DATE_WARN){DATE_WARN=`The computer clock was changed by about ${Math.round(Math.abs(drift)/60e3)} minutes while the app was open.`;if(!LOCKED)render();}},60e3);
+
+/* ============ INIT ============ */
+$('#menuBtn').innerHTML=I('menu',20);$('#mClose').innerHTML=I('x',18);$('#sIc').innerHTML=I('search',16);$('#busyIc').innerHTML=I('alert',40);
+async function init(){
+  try{await loadDB();}catch(e){$('#app').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center"><div class="rd">${I('alert',42)}</div><h3 style="justify-content:center;margin:8px 0">Could not open the shop data</h3><p class="mt" style="margin-bottom:14px">${esc(e.message||e)}. Close the app completely and open it again from the desktop icon.</p><button class="btn" onclick="location.reload()">Try again</button></div>`;return;}
+  if(otherWin())showBusy();else{winActive=true;beat();}
+  if(DB.settings.pin&&!DB.users.length){DB.users.push({id:uid(),name:DB.settings.owner||'Owner',role:'owner',active:true,date:today(),pin:await makeSecret(DB.settings.pin)});delete DB.settings.pin;if(winActive)save();}
+  else if(DB.settings.pin)delete DB.settings.pin;
+  if(STORE.mode==='file'){try{STORE.info=await apiGet('/info');}catch(e){}}
+  await licInit();
+  if(!LIC.ok){render();showLic();return;}
+  if(hasLogin()){LOCKED=true;$('#lockScr').classList.remove('hidden');lockBox();}
+  render();
+  dateCheck();}
+init();
+</script>
+</body>
+<!--                                                                                                         -->
+</html>

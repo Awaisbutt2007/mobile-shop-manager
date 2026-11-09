@@ -1,0 +1,13 @@
+{
+  "name": "Mobile Shop Manager",
+  "short_name": "Mobile Shop",
+  "description": "Mobile shop ka mukammal hisaab: stock, sale, khata, kharche, repairs",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#4338ca",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
